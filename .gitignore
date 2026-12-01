@@ -14,3 +14,6 @@
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Build output (kept locally, publish via GitHub Releases if needed)
+Builds/
