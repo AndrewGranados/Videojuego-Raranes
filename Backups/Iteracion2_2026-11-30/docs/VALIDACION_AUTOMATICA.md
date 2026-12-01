@@ -1,0 +1,77 @@
+# Validación automática — Raranes: El último bocado
+
+Generado: 2026-11-30 21:05
+
+**Resultado:** 65 correctas, 0 fallidas de 65 comprobaciones.
+
+| Resultado | Comprobación | Detalle |
+| --- | --- | --- |
+| OK | Escena MainMenu | Assets/Scenes/MainMenu.unity |
+| OK | Escena Intro | Assets/Scenes/Intro.unity |
+| OK | Escena Instructions | Assets/Scenes/Instructions.unity |
+| OK | Escena Level01_ElPequenoBosque | Assets/Scenes/Level01_ElPequenoBosque.unity |
+| OK | Escena LevelComplete | Assets/Scenes/LevelComplete.unity |
+| OK | Escena GameOver | Assets/Scenes/GameOver.unity |
+| OK | Build Settings (orden y habilitadas) | 6 escenas configuradas |
+| OK | Sorting Layers 2D | Background, Midground, World, Props, Characters, Foreground |
+| OK | Prefab GameSystems | OK |
+| OK | Prefab Nico | OK |
+| OK | Prefab Ssspencer | OK |
+| OK | Prefab Manzana | OK |
+| OK | Prefab Escondite | OK |
+| OK | Prefab Refugio | OK |
+| OK | Sprite Apple | OK |
+| OK | Sprite Heart | OK |
+| OK | Sprite GroundTile | OK |
+| OK | Sprite PlatformTile | OK |
+| OK | Sprite Tree | OK |
+| OK | Sprite Bush | OK |
+| OK | Sprite HideBush | OK |
+| OK | Sprite Shelter | OK |
+| OK | Sprite Sky | OK |
+| OK | Sprite ForestFar | OK |
+| OK | Sprite ForestMid | OK |
+| OK | Sprite Panel | OK |
+| OK | Sprite Button | OK |
+| OK | Sprite White | OK |
+| OK | Spritesheet Nico | 10 sprites |
+| OK | Spritesheet Ssspencer | 6 sprites |
+| OK | Spritesheet Raranes | 3 sprites |
+| OK | PNG visible Nico | 100x48, 6 colores muestreados |
+| OK | PNG visible Ssspencer | 96x48, 7 colores muestreados |
+| OK | PNG visible Raranes | 48x16, 8 colores muestreados |
+| OK | PNG visible Sky | 768x288, 13 colores muestreados |
+| OK | PNG visible ForestFar | 1024x180, 5 colores muestreados |
+| OK | PNG visible ForestMid | 1280x180, 5 colores muestreados |
+| OK | PNG visible GroundTile | 16x16, 5 colores muestreados |
+| OK | PNG visible PlatformTile | 16x8, 4 colores muestreados |
+| OK | PNG visible Tree | 48x64, 6 colores muestreados |
+| OK | PNG visible HideBush | 40x24, 5 colores muestreados |
+| OK | PNG visible Shelter | 56x40, 8 colores muestreados |
+| OK | PNG visible Apple | 14x14, 6 colores muestreados |
+| OK | PNG visible Heart | 14x12, 4 colores muestreados |
+| OK | PNG visible Panel | 32x32, 5 colores muestreados |
+| OK | PNG visible Button | 32x32, 5 colores muestreados |
+| OK | Clips de audio | 12/12 |
+| OK | Prefab de Nico (control, fisica, collider, animacion) | 6 animaciones |
+| OK | Prefab de Ssspencer (IA y velocidades) | patrulla 1.4, persecucion 2.6 |
+| OK | Escena 2D MainMenu | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
+| OK | Escena 2D Intro | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
+| OK | Escena 2D Instructions | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
+| OK | Escena 2D Level01_ElPequenoBosque | raices 7, camara ortografica si, luces 0, fisica 3D 0, sprites 30 (nulos 0), Canvas activo |
+| OK | Escena 2D LevelComplete | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
+| OK | Escena 2D GameOver | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
+| OK | Menu principal cableado | 5 botones, 3 paneles, cierres y 3 sliders |
+| OK | Contenido del nivel 1 | jugadores 1, enemigos 1, manzanas 3, escondites 2, refugios 1, nivel 1, HUD 1, pausa 1, camara 1 |
+| OK | Conexiones del LevelManager | Jugador, enemigo, HUD, spawn y 3 manzanas |
+| OK | Refugio conectado al nivel | OK |
+| OK | HUD del nivel | 3 corazones y textos asignados |
+| OK | Patrulla dentro del suelo B | rango 17..29.5 |
+| OK | Nico visible en el encuadre inicial | viewport (0.11, 0.13) |
+| OK | Capas de sorting asignadas en el nivel | personajes 2, mundo 14, props 11, fondo 2, medio 1 |
+| OK | Fisica del salto (altura y alcance) | altura 2.65 u, alcance 5.10 u |
+| OK | Logica de GameManager (vidas, manzanas, estados) | 3 vidas, 3 manzanas, victoria y game over correctos |
+
+> Informe generado por `RaranesBuilder.BuildAll`. Comprueba estructura, contenido de escenas, física del salto y lógica de estado.
+
+> Pruebas de ejecución PlayMode: **6/6 aprobadas**. Ver `docs/PRUEBAS_PLAYMODE.md` y `docs/PRUEBAS_PLAYMODE.xml`.

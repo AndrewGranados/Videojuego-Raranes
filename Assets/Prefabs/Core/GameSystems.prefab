@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1860751125685375010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4000936780705580813}
+  - component: {fileID: 5955117121847831182}
+  - component: {fileID: 423492811355347945}
+  - component: {fileID: 3246933403014001103}
+  m_Layer: 0
+  m_Name: GameSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4000936780705580813
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1860751125685375010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5955117121847831182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1860751125685375010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 166c7ce4fbdc19d41b4db2c3f7069539, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Raranes.GameManager
+  menuSceneName: MainMenu
+  introSceneName: Intro
+  instructionsSceneName: Instructions
+  levelSceneName: Level01_ElPequenoBosque
+  gameOverSceneName: GameOver
+  levelCompleteSceneName: LevelComplete
+  maxLives: 3
+  startingLevel: 1
+  applesRequired: 3
+--- !u!114 &423492811355347945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1860751125685375010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99dabf5988e48ac4fa75a948f1cb305c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Raranes.AudioManager
+  menuMusic: {fileID: 8300000, guid: b24974a2274420548b3f13b4a5ca5bfd, type: 3}
+  forestMusic: {fileID: 8300000, guid: 4aacb321fe1992f408c93239996f7c06, type: 3}
+  gameOverMusic: {fileID: 8300000, guid: e0e2ab850faf688488acb900f8212d03, type: 3}
+  victoryMusic: {fileID: 8300000, guid: 6801a763335b00249b5684d790afae5c, type: 3}
+  jumpSfx: {fileID: 8300000, guid: 096433f79f88d964da13b7d5a5f317fe, type: 3}
+  landSfx: {fileID: 8300000, guid: d514ac50f06c4f0469fffd9b8ddf54a0, type: 3}
+  appleSfx: {fileID: 8300000, guid: 493321a589f631746ac292cc0f712316, type: 3}
+  detectSfx: {fileID: 8300000, guid: 6626967b2b7574e4aade2a34a82ddcd5, type: 3}
+  captureSfx: {fileID: 8300000, guid: c91e565fe1e45784f8b7a6f20f7dd8dc, type: 3}
+  winSfx: {fileID: 8300000, guid: 1cc055aed919a754989620d3843bc1da, type: 3}
+  clickSfx: {fileID: 8300000, guid: 665b8ba641bb8bd4487cafb4bca798d2, type: 3}
+  hurtSfx: {fileID: 8300000, guid: c88240b0f9faf914599f37a58806199e, type: 3}
+  snakeAlertSfx: {fileID: 8300000, guid: aeb0fd8baaf498349a1ccf605a773be8, type: 3}
+  snakeChaseSfx: {fileID: 8300000, guid: e0ae23afd3b0444488f877fc15ee6bcb, type: 3}
+  snakeMoveSfx: {fileID: 8300000, guid: 081c3bcd8a0ad1f4cb56871e7a95eb34, type: 3}
+  snakeCaptureSfx: {fileID: 8300000, guid: f1d209720692d3148b76c433f295eae9, type: 3}
+  snakeAmbientSfx: {fileID: 8300000, guid: aef9d01734826e840be8ead9b4d1caa1, type: 3}
+  masterVolume: 1
+  musicVolume: 0.6
+  sfxVolume: 0.8
+--- !u!114 &3246933403014001103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1860751125685375010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2f894930cd2f694ca8e095921c21284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Raranes.SceneTransitionManager
+  fadeDuration: 0.3

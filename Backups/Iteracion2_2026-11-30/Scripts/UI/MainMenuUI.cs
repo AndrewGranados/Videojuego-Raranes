@@ -1,0 +1,134 @@
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace Raranes
+{
+    /// <summary>Menu principal con paneles de instrucciones, opciones y creditos.</summary>
+    public class MainMenuUI : MonoBehaviour
+    {
+        [Header("Botones")]
+        public Button playButton;
+        public Button instructionsButton;
+        public Button optionsButton;
+        public Button creditsButton;
+        public Button quitButton;
+
+        [Header("Paneles")]
+        public GameObject instructionsPanel;
+        public GameObject optionsPanel;
+        public GameObject creditsPanel;
+        public Button closeInstructionsButton;
+        public Button closeOptionsButton;
+        public Button closeCreditsButton;
+
+        [Header("Opciones")]
+        public Slider masterSlider;
+        public Slider musicSlider;
+        public Slider sfxSlider;
+        public Text masterValueText;
+        public Text musicValueText;
+        public Text sfxValueText;
+
+        void Start()
+        {
+            Wire(playButton, Play);
+            Wire(instructionsButton, ShowInstructions);
+            Wire(optionsButton, ShowOptions);
+            Wire(creditsButton, ShowCredits);
+            Wire(quitButton, QuitGame);
+            Wire(closeInstructionsButton, HidePanels);
+            Wire(closeOptionsButton, HidePanels);
+            Wire(closeCreditsButton, HidePanels);
+
+            HidePanels();
+            InitOptions();
+        }
+
+        static void Wire(Button b, UnityAction action)
+        {
+            if (b != null) b.onClick.AddListener(action);
+        }
+
+        void InitOptions()
+        {
+            AudioManager am = AudioManager.Instance;
+            if (am == null) return;
+
+            if (masterSlider != null)
+            {
+                masterSlider.SetValueWithoutNotify(am.MasterVolume);
+                masterSlider.onValueChanged.AddListener(v => { am.SetMasterVolume(v); UpdateLabels(); });
+            }
+
+            if (musicSlider != null)
+            {
+                musicSlider.SetValueWithoutNotify(am.MusicVolume);
+                musicSlider.onValueChanged.AddListener(v => { am.SetMusicVolume(v); UpdateLabels(); });
+            }
+
+            if (sfxSlider != null)
+            {
+                sfxSlider.SetValueWithoutNotify(am.SfxVolume);
+                sfxSlider.onValueChanged.AddListener(v => { am.SetSfxVolume(v); UpdateLabels(); });
+            }
+
+            UpdateLabels();
+        }
+
+        void UpdateLabels()
+        {
+            AudioManager am = AudioManager.Instance;
+            if (am == null) return;
+
+            if (masterValueText != null) masterValueText.text = $"{Mathf.RoundToInt(am.MasterVolume * 100f)}%";
+            if (musicValueText != null) musicValueText.text = $"{Mathf.RoundToInt(am.MusicVolume * 100f)}%";
+            if (sfxValueText != null) sfxValueText.text = $"{Mathf.RoundToInt(am.SfxVolume * 100f)}%";
+        }
+
+        void Play()
+        {
+            AudioManager.Instance?.PlayClick();
+            GameManager.Instance?.StartNewGame();
+        }
+
+        void ShowInstructions()
+        {
+            AudioManager.Instance?.PlayClick();
+            HidePanels();
+            if (instructionsPanel != null) instructionsPanel.SetActive(true);
+        }
+
+        void ShowOptions()
+        {
+            AudioManager.Instance?.PlayClick();
+            HidePanels();
+            if (optionsPanel != null) optionsPanel.SetActive(true);
+            UpdateLabels();
+        }
+
+        void ShowCredits()
+        {
+            AudioManager.Instance?.PlayClick();
+            HidePanels();
+            if (creditsPanel != null) creditsPanel.SetActive(true);
+        }
+
+        void HidePanels()
+        {
+            if (instructionsPanel != null) instructionsPanel.SetActive(false);
+            if (optionsPanel != null) optionsPanel.SetActive(false);
+            if (creditsPanel != null) creditsPanel.SetActive(false);
+        }
+
+        void QuitGame()
+        {
+            AudioManager.Instance?.PlayClick();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}
