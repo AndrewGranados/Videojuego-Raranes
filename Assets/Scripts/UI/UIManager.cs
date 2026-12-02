@@ -14,6 +14,8 @@ namespace Raranes
         public Text messageText;
         public Image[] hearts;
         public CanvasGroup messageGroup;
+        [Tooltip("Texto pequeño de acción, por ejemplo \"E: entrar\"")]
+        public Text promptText;
 
         GameManager _gm;
         Coroutine _messageRoutine;
@@ -31,6 +33,7 @@ namespace Raranes
             }
 
             if (messageGroup != null) messageGroup.alpha = 0f;
+            HidePrompt();
         }
 
         void OnDestroy()
@@ -79,6 +82,39 @@ namespace Raranes
 
             if (_messageRoutine != null) StopCoroutine(_messageRoutine);
             _messageRoutine = StartCoroutine(MessageRoutine(duration));
+        }
+
+        /// <summary>Muestra varias líneas seguidas (diálogos cortos dentro del nivel).</summary>
+        public void ShowSequence(string[] lines, float secondsPerLine = 3f)
+        {
+            if (lines == null || lines.Length == 0) return;
+            if (_sequenceRoutine != null) StopCoroutine(_sequenceRoutine);
+            _sequenceRoutine = StartCoroutine(SequenceRoutine(lines, secondsPerLine));
+        }
+
+        Coroutine _sequenceRoutine;
+
+        IEnumerator SequenceRoutine(string[] lines, float secondsPerLine)
+        {
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float d = Mathf.Max(secondsPerLine, 1.2f + lines[i].Length * 0.045f);
+                ShowMessage(lines[i], d);
+                yield return new WaitForSeconds(d + 0.45f);
+            }
+            _sequenceRoutine = null;
+        }
+
+        public void ShowPrompt(string text)
+        {
+            if (promptText == null) return;
+            promptText.text = text;
+            promptText.enabled = true;
+        }
+
+        public void HidePrompt()
+        {
+            if (promptText != null) promptText.enabled = false;
         }
 
         IEnumerator MessageRoutine(float duration)

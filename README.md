@@ -1,11 +1,13 @@
 # Raranes: El último bocado
 
-Videojuego 2D de aventura, exploración y plataformas. Nico, un pequeño conejo, debe
-recolectar manzanas en el bosque y volver al refugio sin ser atrapado por Ssspencer,
-la víbora que amenaza el camino, para alimentar a su amiga Raranes, que está enferma.
+Videojuego 2D de aventura en **vista superior y mundo abierto** (estilo Zelda). Nico, un
+pequeño conejo, debe recolectar manzanas en el bosque y volver al refugio sin ser atrapado
+por Ssspencer, la víbora que amenaza el camino, para alimentar a su amiga Raranes, que
+está enferma. Cada nivel es un día: Nico va cada vez más lejos y el bosque cambia.
 
 - **Motor:** Unity `6000.3.23f1` (2D, Input clásico).
-- **Género:** aventura 2D con exploración, plataformas, recolección y evasión.
+- **Género:** aventura 2D en vista superior: exploración libre, brincos, recolección y evasión.
+- **Diseño de los 5 niveles:** [`docs/DISENO_NIVELES.md`](docs/DISENO_NIVELES.md).
 - **Estado:** Nivel 1 jugable completo (menú, intro, instrucciones, nivel, nivel
   completado y game over) con arte ilustrado HD y audio ambiental de Ssspencer.
   **71/71** comprobaciones automáticas, **6/6** pruebas PlayMode y build Windows
@@ -38,20 +40,27 @@ consola (ver más abajo).
 
 | Acción | Teclas |
 | --- | --- |
-| Moverse | `A` / `D` o flechas izquierda/derecha |
-| Saltar | `W`, flecha arriba o `Espacio` |
+| Moverse (8 direcciones) | `W` `A` `S` `D` o flechas |
+| Brincar (troncos, piedras, huecos de las copas) | `Espacio` |
+| Entrar / interactuar (madriguera) | `E` |
 | Pausa | `Esc` |
 | Avanzar diálogo | `Espacio`, `Enter` o botón **Siguiente** |
-| Esconderse | entrar en un arbusto oscuro |
+| Esconderse | entrar en un arbusto |
 
-## Mecánicas del nivel 1
+## Nivel 1 — El pequeño bosque (mundo abierto)
 
-- Recolecta **3 manzanas** repartidas entre el suelo y las plataformas.
-- Vuelve al **refugio** (x ≈ 2) una vez tengas las 3 manzanas.
-- Ssspencer patrulla el tramo central y persigue a Nico si lo ve.
-- Los arbustos oscuros te ocultan mientras permanezcas dentro.
-- Si te atrapan, pierdes una vida y las manzanas se dispersan (vuelven a aparecer).
-- Con **0 vidas** se muestra la pantalla de derrota; al reintentar se recuperan 3 vidas.
+- El **refugio** está al centro; desde ahí se puede ir a cualquier lado.
+- **3 manzanas** en 3 direcciones, en el orden que quieras:
+  - **Oeste — prado:** zona tranquila; la manzana está rodeada de troncos (hay que brincar).
+  - **Norte — copas de los árboles:** tablones y puentes sobre las copas; si pisas fuera
+    de los tablones caes al suelo y vuelves al último tablón (sin perder vida).
+  - **Este — árbol de Ssspencer:** Ssspencer patrulla solo su territorio; escóndete en
+    los arbustos si te ve.
+- **Madriguera secreta** (sur del refugio, detrás de un arbusto): oscura, con luciérnagas
+  y un **corazón extra**; es un atajo hasta el árbol de Ssspencer.
+- Una **flecha** en el HUD apunta a la manzana más cercana y, con 3/3, al refugio.
+- La luz pasa de la mañana a la tarde dorada conforme juntas manzanas.
+- Al terminar, Raranes cuenta que hay que ir al **bosque profundo** (gancho al Nivel 2).
 
 ## Estructura
 

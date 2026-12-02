@@ -25,6 +25,12 @@ namespace Raranes
         public int maxLives = 3;
         public int startingLevel = 1;
         public int applesRequired = 3;
+        [Tooltip("Vidas máximas contando corazones extra (el corazón secreto de la madriguera)")]
+        public int bonusLifeCap = 4;
+
+        [Header("Progreso de la historia")]
+        [Tooltip("Escena del siguiente nivel (se usa cuando exista en Build Settings)")]
+        public string nextLevelSceneName = "Level02_ElBosqueProfundo";
 
         public int Lives { get; private set; }
         public int Apples { get; private set; }
@@ -111,12 +117,46 @@ namespace Raranes
             return Lives;
         }
 
+        /// <summary>Suma una vida (corazón extra) sin pasar de bonusLifeCap. Devuelve las vidas.</summary>
+        public int GainLife()
+        {
+            if (Lives < bonusLifeCap)
+            {
+                Lives++;
+                RaiseLives();
+            }
+            return Lives;
+        }
+
+        /// <summary>Nivel más alto que el jugador ha desbloqueado (se guarda entre partidas).</summary>
+        public int HighestLevelUnlocked
+        {
+            get => PlayerPrefs.GetInt("raranes_level_unlocked", 1);
+            private set { PlayerPrefs.SetInt("raranes_level_unlocked", value); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>True si la escena del siguiente nivel ya existe en Build Settings.</summary>
+        public bool NextLevelAvailable =>
+            !string.IsNullOrEmpty(nextLevelSceneName) && Application.CanStreamedLevelBeLoaded(nextLevelSceneName);
+
+        public void ContinueToNextLevel()
+        {
+            if (NextLevelAvailable)
+            {
+                Time.timeScale = 1f;
+                SetState(GameState.Playing);
+                GoToScene(nextLevelSceneName);
+            }
+            else ReturnToMenu();
+        }
+
         public void WinLevel()
         {
             if (State != GameState.Playing) return;
             if (!HasAllApples) return;
 
             SetState(GameState.LevelComplete);
+            if (HighestLevelUnlocked < LevelNumber + 1) HighestLevelUnlocked = LevelNumber + 1;
             OnLevelWon?.Invoke();
         }
 
@@ -175,7 +215,7 @@ namespace Raranes
             OnStateChanged?.Invoke(s);
         }
 
-        void RaiseLives() => OnLivesChanged?.Invoke(Lives, maxLives);
+        void RaiseLives() => OnLivesChanged?.Invoke(Lives, bonusLifeCap);
         void RaiseApples() => OnApplesChanged?.Invoke(Apples, applesRequired);
     }
 }

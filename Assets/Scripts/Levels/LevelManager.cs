@@ -21,6 +21,11 @@ namespace Raranes
         public UIManager ui;
         public Transform spawnPoint;
 
+        [Header("Historia")]
+        [Tooltip("Pensamientos de Nico al empezar el nivel")]
+        [TextArea] public string[] introLines;
+        [TextArea] public string winMessage = "¡Has reunido las manzanas! Vuelves al refugio.";
+
         AppleCollectible[] _apples;
         bool _processingCapture;
         bool _won;
@@ -45,6 +50,13 @@ namespace Raranes
             if (enemy != null && player != null) enemy.player = player.transform;
             if (ui != null) ui.SetLevelInfo(levelNumber, levelDisplayName, applesRequired);
             if (enemy != null) enemy.ResetToPatrol();
+            if (ui != null && introLines != null && introLines.Length > 0) StartCoroutine(IntroRoutine());
+        }
+
+        IEnumerator IntroRoutine()
+        {
+            yield return new WaitForSeconds(0.8f);
+            ui.ShowSequence(introLines);
         }
 
         void OnDestroy()
@@ -82,7 +94,7 @@ namespace Raranes
             GameManager gm = GameManager.Instance;
             gm?.WinLevel();
             AudioManager.Instance?.PlayWin();
-            ui?.ShowMessage("¡Has reunido las manzanas! Vuelves al refugio.", 3f);
+            ui?.ShowMessage(winMessage, 3f);
             StartCoroutine(WinRoutine());
         }
 
@@ -116,7 +128,7 @@ namespace Raranes
 
         IEnumerator RespawnRoutine()
         {
-            ui?.ShowMessage("¡Ssspencer te atrapó! Las manzanas se han dispersado.", 2.5f);
+            ui?.ShowMessage("¡Ssspencer te atrapó! Las manzanas volvieron a su lugar.", 2.8f);
             yield return new WaitForSecondsRealtime(0.9f);
 
             GameManager gm = GameManager.Instance;
@@ -128,7 +140,9 @@ namespace Raranes
             if (player != null)
             {
                 Vector3 pos = spawnPoint != null ? spawnPoint.position : player.transform.position;
+                AreaManager.Instance?.ResetToStart(pos);
                 player.Respawn(pos);
+                CameraFollow2D.Instance?.SnapToTarget();
             }
 
             _processingCapture = false;
