@@ -31,6 +31,9 @@ namespace Raranes
         public float doubleHopDuration = 0.4f;
         public float doubleHopHeight = 0.5f;
 
+        [Header("Trepar (lianas del Nivel 2)")]
+        public float climbSpeed = 2.8f;
+
         [Header("Referencias")]
         public SpriteRenderer spriteRenderer;
         public SpriteAnimator animator;
@@ -50,6 +53,10 @@ namespace Raranes
         public Vector2 Velocity => _rb != null ? _rb.linearVelocity : Vector2.zero;
         public float HopOffset { get; private set; }
         public bool InteractPressed { get; private set; }
+        /// <summary>True mientras Nico está trepando una liana.</summary>
+        public bool IsClimbing => _climb != null;
+        /// <summary>True mientras Nico está arriba, en las copas o en las ramas (Ssspencer no sube).</summary>
+        public bool IsInCanopy { get; set; }
 
         public event Action OnCaptured;
         public event Action OnHopped;
@@ -61,6 +68,8 @@ namespace Raranes
         HideSpot _currentHide;
         Coroutine _invulnRoutine;
         int _lockCount;
+        ClimbZone _climb;
+        float _climbBob;
 
         bool _hopping, _usedDouble, _ignoringLow;
         float _hopTimer, _hopDur, _hopH, _hopStart, _hopCool, _hopBuffer;
@@ -106,6 +115,12 @@ namespace Raranes
                 if (Input.GetKeyDown(KeyCode.Space)) _hopBuffer = hopBufferTime;
                 InteractPressed = Input.GetKeyDown(KeyCode.E);
 
+                if (_climb != null)
+                {
+                    _hopBuffer = 0f;
+                    _move = new Vector2(_move.x * 0.25f, _move.y);
+                }
+
                 if (_hopBuffer > 0f)
                 {
                     if (!_hopping && _hopCool <= 0f) StartHop(hopDuration, hopHeight, false);
@@ -134,6 +149,11 @@ namespace Raranes
             if (IsCaptured) { _rb.linearVelocity = Vector2.zero; return; }
 
             Vector2 target = _move * moveSpeed * (_hopping ? hopSpeedMultiplier : 1f);
+            if (_climb != null)
+            {
+                // En la liana: despacio y centrado en el tronco
+                target = new Vector2(_move.x * climbSpeed + (_climb.CenterX - _rb.position.x) * 6f, _move.y * climbSpeed);
+            }
             float rate = target.sqrMagnitude > 0.01f ? acceleration : deceleration;
             if (_hopping) rate *= 0.5f;
             _rb.linearVelocity = Vector2.MoveTowards(_rb.linearVelocity, target, rate * Time.fixedDeltaTime);
@@ -210,7 +230,13 @@ namespace Raranes
                 _squash = Vector3.Lerp(_squash, Vector3.one, dt * 12f);
                 Vector3 s = _squash;
                 bool idle = !_hopping && _rb.linearVelocity.sqrMagnitude < 0.05f && !IsCaptured;
-                if (idle)
+                if (_climb != null && _rb.linearVelocity.sqrMagnitude > 0.05f)
+                {
+                    _climbBob += dt * 9f;
+                    s.x *= 1f + Mathf.Sin(_climbBob) * 0.06f;
+                    s.y *= 1f - Mathf.Sin(_climbBob) * 0.04f;
+                }
+                else if (idle)
                 {
                     float b = Mathf.Sin(Time.time * 2.4f) * 0.025f;
                     s.x *= 1f - b * 0.5f; s.y *= 1f + b;
@@ -240,6 +266,13 @@ namespace Raranes
         }
 
         // ------------------------------------------------------------------ API pública
+
+        /// <summary>Lo llama <see cref="ClimbZone"/> al entrar/salir de una liana.</summary>
+        public void SetClimb(ClimbZone zone, bool inside)
+        {
+            if (inside) { _climb = zone; _hopping = false; HopOffset = 0f; }
+            else if (_climb == zone) _climb = null;
+        }
 
         /// <summary>Color base de Nico (por ejemplo, más oscuro dentro de la madriguera).</summary>
         public void SetTint(Color c) => _tint = c;

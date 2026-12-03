@@ -16,6 +16,8 @@ namespace Raranes
         public CanvasGroup messageGroup;
         [Tooltip("Texto pequeño de acción, por ejemplo \"E: entrar\"")]
         public Text promptText;
+        [Tooltip("Lugar al que hay que volver con las manzanas")]
+        public string homeName = "al refugio";
 
         GameManager _gm;
         Coroutine _messageRoutine;
@@ -48,7 +50,7 @@ namespace Raranes
             if (levelText != null) levelText.text = $"Nivel {number} — {levelName}";
             if (applesText != null) applesText.text = $"Manzanas: 0/{required}";
             if (objectiveText != null)
-                objectiveText.text = $"Objetivo: consigue {required} manzanas y vuelve al refugio";
+                objectiveText.text = $"Objetivo: consigue {required} manzanas y vuelve {homeName}";
         }
 
         void HandleApples(int current, int required)
@@ -57,11 +59,11 @@ namespace Raranes
 
             if (objectiveText != null)
                 objectiveText.text = current >= required
-                    ? "¡Objetivo cumplido! Vuelve al refugio."
-                    : $"Objetivo: consigue {required} manzanas y vuelve al refugio";
+                    ? $"¡Objetivo cumplido! Vuelve {homeName}."
+                    : $"Objetivo: consigue {required} manzanas y vuelve {homeName}";
 
             if (current >= required && _lastApples < required)
-                ShowMessage("¡Manzanas completas! Regresa al refugio.", 3f);
+                ShowMessage($"¡Manzanas completas! Regresa {homeName}.", 3f);
 
             _lastApples = current;
         }
