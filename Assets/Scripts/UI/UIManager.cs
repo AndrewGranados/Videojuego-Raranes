@@ -66,11 +66,52 @@ namespace Raranes
             _lastApples = current;
         }
 
+        static readonly Color HeartFull = Color.white;
+        static readonly Color HeartEmpty = new Color(0.18f, 0.12f, 0.14f, 0.45f);
+        int _lastLives = -1;
+
+        /// <summary>
+        /// Corazones llenos = vidas que tiene Nico; corazones oscuros = vidas perdidas
+        /// (de las 3 base). El 4.º solo aparece con el corazón extra de la madriguera.
+        /// </summary>
         void HandleLives(int current, int max)
         {
             if (hearts == null) return;
+            int baseLives = _gm != null ? _gm.maxLives : 3;
             for (int i = 0; i < hearts.Length; i++)
-                if (hearts[i] != null) hearts[i].enabled = i < current;
+            {
+                Image h = hearts[i];
+                if (h == null) continue;
+                bool owned = i < current;
+                h.enabled = owned || i < baseLives;
+                h.color = owned ? HeartFull : HeartEmpty;
+            }
+
+            // El corazón que se acaba de perder (o ganar) da un pequeño salto
+            if (_lastLives >= 0 && current != _lastLives)
+            {
+                int idx = current < _lastLives ? current : current - 1;
+                if (idx >= 0 && idx < hearts.Length && hearts[idx] != null)
+                    StartCoroutine(PopHeart(hearts[idx].rectTransform, current < _lastLives));
+            }
+            _lastLives = current;
+        }
+
+        IEnumerator PopHeart(RectTransform rt, bool lost)
+        {
+            Vector3 s0 = Vector3.one;
+            float t = 0f;
+            const float dur = 0.45f;
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = Mathf.Sin(Mathf.Clamp01(t / dur) * Mathf.PI);
+                rt.localScale = s0 * (1f + k * (lost ? 0.6f : 0.4f));
+                if (lost) rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 50f) * 14f * k);
+                yield return null;
+            }
+            rt.localScale = s0;
+            rt.localRotation = Quaternion.identity;
         }
 
         public void ShowMessage(string text, float duration = 2.5f)

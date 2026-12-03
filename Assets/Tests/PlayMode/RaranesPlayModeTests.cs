@@ -178,6 +178,48 @@ namespace Raranes.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        [UnityTest]
+        public IEnumerator Tres_Capturas_Conservan_Manzanas_Y_Llevan_A_GameOver()
+        {
+            yield return Load("Level01_ElPequenoBosque");
+
+            Component gm = FindGameManager();
+            Assert.IsNotNull(gm, "No existe GameManager.");
+            gm.GetType().GetMethod("ResetRun").Invoke(gm, null);
+            yield return Load("Level01_ElPequenoBosque");
+            gm = FindGameManager();
+            Assert.AreEqual(3, GetInt(gm, "Lives"), "El nivel debe empezar con 3 vidas.");
+
+            Assert.IsTrue((bool)gm.GetType().GetMethod("CollectApple").Invoke(gm, null));
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            Component pc = player.GetComponent("PlayerController");
+            MethodInfo capture = pc.GetType().GetMethod("TryCapture");
+
+            // Captura 1 y 2: pierde vida, pero conserva la manzana
+            for (int i = 1; i <= 2; i++)
+            {
+                capture.Invoke(pc, null);
+                yield return new WaitForSecondsRealtime(2.8f); // reaparición + invulnerabilidad
+                Assert.AreEqual(3 - i, GetInt(gm, "Lives"), $"La captura {i} debe descontar una vida.");
+                Assert.AreEqual(1, GetInt(gm, "Apples"), "Las manzanas recogidas no deben perderse al ser atrapado.");
+            }
+
+            // Captura 3: se acaban las vidas
+            capture.Invoke(pc, null);
+            yield return WaitForScene("GameOver", 8f);
+            Assert.AreEqual("GameOver", SceneManager.GetActiveScene().name);
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            Click("RestartButton");
+            yield return WaitForScene("Level01_ElPequenoBosque", 6f);
+            gm = FindGameManager();
+            Assert.AreEqual(3, GetInt(gm, "Lives"), "Al reintentar, las vidas vuelven a 3.");
+            Assert.AreEqual(0, GetInt(gm, "Apples"), "Al reintentar, las manzanas vuelven a su lugar.");
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
         // ---------------------------------------------------------------- Helpers
 
         static IEnumerator Load(string sceneName)

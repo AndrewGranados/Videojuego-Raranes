@@ -16,7 +16,10 @@ namespace Raranes
             if (menuButton != null) menuButton.onClick.AddListener(Menu);
 
             if (infoText != null)
-                infoText.text = "Ssspencer atrapó a Nico.\nEl bosque sigue esperando su último bocado...";
+            {
+                string reason = GameManager.Instance != null ? GameManager.Instance.LastDeathReason : "Ssspencer atrapó a Nico.";
+                infoText.text = reason + "\nSe acabaron las vidas. Si reintentas, Nico vuelve con 3.";
+            }
         }
 
         void Restart()

@@ -4,11 +4,14 @@ using UnityEngine;
 namespace Raranes
 {
     /// <summary>
-    /// Orquesta el nivel 1: condicion de victoria, capturas, reaparicion y manzanas.
-    /// No descuenta vidas por su cuenta: delega en GameManager para evitar dobles registros.
+    /// Orquesta el nivel 1: condicion de victoria, capturas, caidas, reaparicion y manzanas.
+    /// Toda perdida de vida pasa por <see cref="LoseLife"/> y se descuenta en GameManager.
+    /// Las manzanas ya recogidas se conservan; solo se reinician al perder las 3 vidas.
     /// </summary>
     public class LevelManager : MonoBehaviour
     {
+        public static LevelManager Instance { get; private set; }
+
         [Header("Nivel")]
         public int levelNumber = 1;
         public string levelDisplayName = "El pequeño bosque";
@@ -29,6 +32,12 @@ namespace Raranes
         AppleCollectible[] _apples;
         bool _processingCapture;
         bool _won;
+        bool _gameOver;
+
+        /// <summary>True mientras se procesa una captura o el Game Over.</summary>
+        public bool Busy => _processingCapture || _gameOver || _won;
+
+        void Awake() { Instance = this; }
 
         void Start()
         {
@@ -61,12 +70,13 @@ namespace Raranes
 
         void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (player != null) player.OnCaptured -= HandlePlayerCaptured;
         }
 
         void Update()
         {
-            if (_won || _processingCapture || player == null) return;
+            if (Busy || player == null) return;
             if (player.transform.position.y < killY) player.TryCapture();
         }
 
@@ -104,36 +114,58 @@ namespace Raranes
             GameManager.Instance?.GoToLevelComplete();
         }
 
+        /// <summary>
+        /// Descuenta una vida. Devuelve true si a Nico le quedan vidas (sigue jugando)
+        /// y false si fue la última: en ese caso arranca el Game Over.
+        /// </summary>
+        public bool LoseLife(string deathReason)
+        {
+            if (_gameOver || _won) return false;
+
+            GameManager gm = GameManager.Instance;
+            int remaining = gm != null ? gm.LoseLife() : 0;
+            CameraFollow2D.Instance?.Shake(0.2f, 0.25f);
+
+            if (remaining <= 0)
+            {
+                _gameOver = true;
+                if (gm != null) gm.LastDeathReason = deathReason;
+                StartCoroutine(GameOverRoutine(deathReason));
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Texto "Te queda 1 vida" / "Te quedan 2 vidas".</summary>
+        public static string LivesLeftText()
+        {
+            int n = GameManager.Instance != null ? GameManager.Instance.Lives : 0;
+            return n == 1 ? "¡Te queda 1 vida!" : $"Te quedan {n} vidas.";
+        }
+
         void HandlePlayerCaptured()
         {
-            if (_processingCapture || _won) return;
+            if (_processingCapture || _won || _gameOver) return;
             _processingCapture = true;
 
             AudioManager.Instance?.PlayCapture();
             AudioManager.Instance?.PlayHurt();
 
-            GameManager gm = GameManager.Instance;
-            int remaining = gm != null ? gm.LoseLife() : 0;
-
-            if (remaining <= 0) StartCoroutine(GameOverRoutine());
-            else StartCoroutine(RespawnRoutine());
+            if (LoseLife("Ssspencer atrapó a Nico.")) StartCoroutine(RespawnRoutine());
         }
 
-        IEnumerator GameOverRoutine()
+        IEnumerator GameOverRoutine(string reason)
         {
-            ui?.ShowMessage("Nico ha sido atrapado...", 2f);
-            yield return new WaitForSecondsRealtime(1.3f);
+            ui?.ShowMessage(reason + " Se acabaron las vidas...", 2.5f);
+            if (player != null) player.LockControls(true);
+            yield return new WaitForSecondsRealtime(1.6f);
             GameManager.Instance?.GoToGameOver();
         }
 
         IEnumerator RespawnRoutine()
         {
-            ui?.ShowMessage("¡Ssspencer te atrapó! Las manzanas volvieron a su lugar.", 2.8f);
+            ui?.ShowMessage($"¡Ssspencer te atrapó! {LivesLeftText()} Tus manzanas siguen contigo.", 3f);
             yield return new WaitForSecondsRealtime(0.9f);
-
-            GameManager gm = GameManager.Instance;
-            gm?.ResetApples();
-            ResetApples();
 
             if (enemy != null) enemy.ResetToPatrol();
 

@@ -5,8 +5,8 @@ namespace Raranes
 {
     /// <summary>
     /// Zona de las copas de los árboles. Si Nico pisa fuera de un <see cref="CanopyDeck"/>
-    /// sin estar brincando, cae al suelo del bosque y vuelve al último tablón seguro
-    /// (en el Nivel 1 no pierde vida).
+    /// sin estar brincando, cae al suelo del bosque: pierde una vida y, si le quedan,
+    /// vuelve al último tablón seguro conservando sus manzanas.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class CanopyZone : MonoBehaviour
@@ -15,8 +15,8 @@ namespace Raranes
         public string[] fallMessages =
         {
             "¡Uy! Nico cayó de las copas. Brinca (Espacio) los huecos entre tablones.",
-            "Las ramas son traicioneras... ¡a intentarlo otra vez!",
-            "Cuidado: fuera de los tablones solo hay hojas."
+            "Las ramas son traicioneras... ¡con cuidado!",
+            "Fuera de los tablones solo hay hojas."
         };
 
         PlayerController _player;
@@ -50,6 +50,7 @@ namespace Raranes
         {
             if (_player == null || _falling || _player.IsCaptured) return;
             if (AreaManager.Instance != null && AreaManager.Instance.Busy) return;
+            if (LevelManager.Instance != null && LevelManager.Instance.Busy) return;
 
             CanopyDeck deck = DeckUnder(_player.transform.position);
             if (deck != null)
@@ -92,17 +93,25 @@ namespace Raranes
                 if (vis != null) vis.localScale = baseScale * Mathf.Lerp(1f, 0.35f, t / 0.45f);
                 yield return null;
             }
-            CameraFollow2D.Instance?.Shake(0.15f, 0.2f);
+            // Caer de las copas cuesta una vida (las manzanas se conservan)
+            LevelManager lm = LevelManager.Instance;
+            bool alive = lm == null || lm.LoseLife("Nico cayó de las copas de los árboles.");
+            if (!alive)
+            {
+                if (vis != null) vis.localScale = baseScale;
+                _falling = false;
+                yield break; // LevelManager se encarga del Game Over (deja los controles bloqueados)
+            }
 
             var am = AreaManager.Instance;
             if (am != null) yield return am.FadeTo(1f);
             if (vis != null) vis.localScale = baseScale;
-            if (_hasSafe) p.Teleport(_lastSafe);
+            if (_hasSafe) { p.Respawn(_lastSafe); p.LockControls(true); } // parpadeo de invulnerabilidad
             CameraFollow2D.Instance?.SnapToTarget();
             if (am != null) yield return am.FadeTo(0f);
 
             var ui = FindFirstObjectByType<UIManager>();
-            ui?.ShowMessage(fallMessages[Mathf.Min(_falls, fallMessages.Length - 1)], 3f);
+            ui?.ShowMessage($"{fallMessages[Mathf.Min(_falls, fallMessages.Length - 1)]} {LevelManager.LivesLeftText()}", 3.2f);
             _falls++;
             p.LockControls(false);
             _offDeck = 0f;
