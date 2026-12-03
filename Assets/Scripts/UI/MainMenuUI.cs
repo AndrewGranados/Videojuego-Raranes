@@ -9,6 +9,8 @@ namespace Raranes
     {
         [Header("Botones")]
         public Button playButton;
+        [Tooltip("Aparece cuando ya se desbloqueó el Día 2 o más")]
+        public Button continueButton;
         public Button instructionsButton;
         public Button optionsButton;
         public Button creditsButton;
@@ -33,6 +35,8 @@ namespace Raranes
         void Start()
         {
             Wire(playButton, Play);
+            Wire(continueButton, Continue);
+            SetupContinue();
             Wire(instructionsButton, ShowInstructions);
             Wire(optionsButton, ShowOptions);
             Wire(creditsButton, ShowCredits);
@@ -84,6 +88,24 @@ namespace Raranes
             if (masterValueText != null) masterValueText.text = $"{Mathf.RoundToInt(am.MasterVolume * 100f)}%";
             if (musicValueText != null) musicValueText.text = $"{Mathf.RoundToInt(am.MusicVolume * 100f)}%";
             if (sfxValueText != null) sfxValueText.text = $"{Mathf.RoundToInt(am.SfxVolume * 100f)}%";
+        }
+
+        void SetupContinue()
+        {
+            if (continueButton == null) return;
+            var gm = GameManager.Instance;
+            int lvl = gm != null ? gm.FurthestAvailableLevel() : 1;
+            bool show = lvl >= 2;
+            continueButton.gameObject.SetActive(show);
+            var label = continueButton.GetComponentInChildren<Text>();
+            if (show && label != null) label.text = $"Continuar: Día {lvl}";
+        }
+
+        void Continue()
+        {
+            AudioManager.Instance?.PlayClick();
+            var gm = GameManager.Instance;
+            if (gm != null) gm.StartAtLevel(gm.FurthestAvailableLevelScene());
         }
 
         void Play()

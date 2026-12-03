@@ -32,6 +32,7 @@ namespace Raranes.EditorTools
             BuildIntro();
             BuildInstructions();
             BuildLevel01();
+            BuildLevel02();
             BuildLevelComplete();
             BuildGameOver();
 
@@ -68,6 +69,7 @@ namespace Raranes.EditorTools
             Box(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -172f), new Vector2(900f, 56f));
             AddOutline(subtitle);
 
+            Button cont = AddButton(canvas.transform, "ContinueButton", "Continuar: Día 2", Center, Center, new Vector2(0f, 98f), new Vector2(380f, 66f), 30);
             Button play = AddButton(canvas.transform, "PlayButton", "Jugar", Center, Center, new Vector2(0f, 20f), new Vector2(380f, 66f), 32);
             Button instructions = AddButton(canvas.transform, "InstructionsButton", "Instrucciones", Center, Center, new Vector2(0f, -58f), new Vector2(380f, 66f), 30);
             Button options = AddButton(canvas.transform, "OptionsButton", "Opciones", Center, Center, new Vector2(0f, -136f), new Vector2(380f, 66f), 30);
@@ -109,7 +111,7 @@ namespace Raranes.EditorTools
                 "Diego López Espinoza\n" +
                 "Personajes ilustrados, mundo abierto, música y efectos: hechos para este proyecto\n" +
                 "Motor: Unity 2D\n\n" +
-                "Nivel 1 jugable · Niveles 2 a 5: en desarrollo",
+                "Niveles 1 y 2 jugables · Niveles 3 a 5: en desarrollo",
                 26, TextAnchor.UpperCenter, Cream);
             Box(credBody.rectTransform, Center, Center, new Vector2(0f, 20f), new Vector2(720f, 290f));
             Button closeCred = AddButton(credBox.transform, "Close", "Cerrar", Center, Center, new Vector2(0f, -195f), new Vector2(280f, 60f), 28);
@@ -120,6 +122,7 @@ namespace Raranes.EditorTools
 
             MainMenuUI ui = canvas.gameObject.AddComponent<MainMenuUI>();
             ui.playButton = play;
+            ui.continueButton = cont;
             ui.instructionsButton = instructions;
             ui.optionsButton = options;
             ui.creditsButton = credits;
@@ -437,8 +440,30 @@ namespace Raranes.EditorTools
             ui.completedLevel = 1;
             ui.completedName = "El pequeño bosque";
             ui.nextName = "El bosque profundo";
-            ui.dialogue = new[]
+            ui.endings = new[]
             {
+                new LevelEnding { level = 1, levelName = "El pequeño bosque", nextName = "El bosque profundo", dialogue = Level1Ending },
+                new LevelEnding { level = 2, levelName = "El bosque profundo", nextName = "El pantano", dialogue = Level2Ending },
+            };
+            ui.dialogue = Level1Ending;
+
+            SaveScene(scene, "LevelComplete");
+        }
+
+        static readonly string[] Level2Ending =
+        {
+            "Nico: ¡Raranes! ¡Cinco manzanas del bosque profundo!",
+            "Raranes: Nico... trepaste hasta las ramas más altas, ¿verdad? Hueles a hojas y a lluvia.",
+            "Raranes come despacio. Esta vez logra sentarse sola.",
+            "Raranes: Ya me siento más fuerte... pero todavía no puedo salir a buscar comida.",
+            "Nico: Desde la copa más alta vi un pantano, lejos, entre la niebla. En la orilla hay manzanos.",
+            "Raranes: El pantano... el agua es traicionera y el lodo te hace lento. Y Ssspencer cada día sale de más lugares.",
+            "Nico: Tendré cuidado. Mañana iré al pantano.",
+            "Esa noche, en la madriguera, Nico sueña con nenúfares y niebla. Mañana empieza el Día 3: el pantano."
+        };
+
+        static readonly string[] Level1Ending =
+        {
                 "Nico: ¡Raranes! ¡Lo logré! Traje las manzanas.",
                 "Raranes: Sabía que volverías...",
                 "Raranes come despacio. El color vuelve poco a poco a su piel.",
@@ -448,10 +473,7 @@ namespace Raranes.EditorTools
                 "Nico: Allá Ssspencer se mueve más rápido... Pero en las copas aprendí a brincar mejor. ¡Creo que ya puedo dar un doble brinco!",
                 "Raranes: Ten cuidado, Nico. Esa víbora ya conoce tu olor.",
                 "Esa noche los dos descansan en el refugio. Mañana empieza el Día 2: el bosque profundo."
-            };
-
-            SaveScene(scene, "LevelComplete");
-        }
+        };
 
         // ---------------------------------------------------------------- Game Over
 

@@ -3,6 +3,16 @@ using UnityEngine.UI;
 
 namespace Raranes
 {
+    /// <summary>Final de un nivel: diálogo y nombres para el mapa del viaje.</summary>
+    [System.Serializable]
+    public class LevelEnding
+    {
+        public int level = 1;
+        public string levelName = "El pequeño bosque";
+        public string nextName = "El bosque profundo";
+        [TextArea] public string[] dialogue;
+    }
+
     /// <summary>
     /// Cierre narrativo del nivel: diálogo con Raranes, mapa del viaje (5 niveles)
     /// y gancho al siguiente nivel.
@@ -27,6 +37,9 @@ namespace Raranes
         public string completedName = "El pequeño bosque";
         public string nextName = "El bosque profundo";
 
+        [Header("Finales por nivel (se elige según el nivel que se acaba de ganar)")]
+        public LevelEnding[] endings;
+
         int _index;
         bool _finished;
 
@@ -34,6 +47,19 @@ namespace Raranes
         {
             if (menuButton != null) menuButton.onClick.AddListener(Menu);
             if (nextButton != null) nextButton.onClick.AddListener(NextDialogue);
+
+            // ¿Qué nivel se acaba de completar? Elige su final.
+            int won = GameManager.Instance != null ? GameManager.Instance.LevelNumber : completedLevel;
+            if (endings != null)
+                foreach (var e in endings)
+                    if (e != null && e.level == won && e.dialogue != null && e.dialogue.Length > 0)
+                    {
+                        completedLevel = e.level;
+                        completedName = e.levelName;
+                        nextName = e.nextName;
+                        dialogue = e.dialogue;
+                        break;
+                    }
 
             if (infoText != null)
                 infoText.text = $"Día {completedLevel} superado — Nivel {completedLevel}: {completedName}";

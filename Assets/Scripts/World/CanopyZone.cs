@@ -32,6 +32,7 @@ namespace Raranes
             var pc = other.GetComponent<PlayerController>();
             if (pc == null) return;
             _player = pc;
+            pc.IsInCanopy = true;
             // En las copas Nico se dibuja por encima de todo lo que está en el suelo
             var ys = pc.GetComponent<YSort>();
             if (ys != null) ys.offset = 6000;
@@ -41,6 +42,7 @@ namespace Raranes
         {
             var pc = other.GetComponent<PlayerController>();
             if (pc == null || pc != _player) return;
+            pc.IsInCanopy = false;
             var ys = pc.GetComponent<YSort>();
             if (ys != null) ys.offset = 0;
             _player = null; _offDeck = 0f;

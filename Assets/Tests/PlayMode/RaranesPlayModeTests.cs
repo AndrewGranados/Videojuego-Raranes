@@ -22,6 +22,7 @@ namespace Raranes.Tests
             "Intro",
             "Instructions",
             "Level01_ElPequenoBosque",
+            "Level02_ElBosqueProfundo",
             "LevelComplete",
             "GameOver"
         };
@@ -216,6 +217,38 @@ namespace Raranes.Tests
             gm = FindGameManager();
             Assert.AreEqual(3, GetInt(gm, "Lives"), "Al reintentar, las vidas vuelven a 3.");
             Assert.AreEqual(0, GetInt(gm, "Apples"), "Al reintentar, las manzanas vuelven a su lugar.");
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator Nivel2_Cinco_Manzanas_Doble_Brinco_Y_Reinicio_Correcto()
+        {
+            yield return Load("Level02_ElBosqueProfundo");
+
+            Component gm = FindGameManager();
+            Assert.IsNotNull(gm, "No existe GameManager.");
+            Assert.AreEqual(3, GetInt(gm, "Lives"), "El Día 2 empieza con 3 vidas.");
+            Assert.AreEqual(2, GetInt(gm, "LevelNumber"));
+
+            GameObject apples = GameObject.Find("Apples");
+            Assert.IsNotNull(apples, "No existe el grupo de manzanas.");
+            Assert.AreEqual(5, apples.transform.childCount, "El nivel 2 tiene 5 manzanas.");
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            Component pc = player.GetComponent("PlayerController");
+            Assert.IsTrue((bool)pc.GetType().GetField("allowDoubleJump").GetValue(pc), "En el nivel 2 Nico tiene doble brinco.");
+
+            // Perder todas las vidas en el nivel 2 debe reiniciar el nivel 2 (no el 1)
+            MethodInfo lose = gm.GetType().GetMethod("LoseLife");
+            lose.Invoke(gm, null); lose.Invoke(gm, null); lose.Invoke(gm, null);
+            gm.GetType().GetMethod("GoToGameOver").Invoke(gm, null);
+            yield return WaitForScene("GameOver", 6f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Click("RestartButton");
+            yield return WaitForScene("Level02_ElBosqueProfundo", 6f);
+            Assert.AreEqual("Level02_ElBosqueProfundo", SceneManager.GetActiveScene().name);
+            Assert.AreEqual(3, GetInt(FindGameManager(), "Lives"));
 
             LogAssert.NoUnexpectedReceived();
         }

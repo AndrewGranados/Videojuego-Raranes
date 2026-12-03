@@ -17,6 +17,12 @@ namespace Raranes
         public string levelDisplayName = "El pequeño bosque";
         public int applesRequired = 3;
         public float killY = -12f;
+        [Tooltip("Escena del siguiente nivel (vacío = el juego termina aquí por ahora)")]
+        public string nextLevelScene = "Level02_ElBosqueProfundo";
+        [Tooltip("Nico ya sabe dar doble brinco en este nivel")]
+        public bool enableDoubleJump;
+        [Tooltip("A dónde hay que volver, con artículo: al refugio / a la madriguera")]
+        public string homeName = "al refugio";
 
         [Header("Referencias")]
         public PlayerController player;
@@ -42,7 +48,11 @@ namespace Raranes
         void Start()
         {
             GameManager gm = GameManager.Instance;
-            if (gm != null) gm.BeginLevel(applesRequired, levelNumber);
+            if (gm != null)
+            {
+                gm.nextLevelSceneName = nextLevelScene;
+                gm.BeginLevel(applesRequired, levelNumber);
+            }
 
             if (player == null) player = Object.FindFirstObjectByType<PlayerController>();
             if (enemy == null) enemy = Object.FindFirstObjectByType<EnemyAI>();
@@ -52,12 +62,13 @@ namespace Raranes
 
             if (player != null)
             {
+                if (enableDoubleJump) player.allowDoubleJump = true;
                 player.OnCaptured += HandlePlayerCaptured;
                 if (spawnPoint != null) player.transform.position = spawnPoint.position;
             }
 
             if (enemy != null && player != null) enemy.player = player.transform;
-            if (ui != null) ui.SetLevelInfo(levelNumber, levelDisplayName, applesRequired);
+            if (ui != null) { ui.homeName = homeName; ui.SetLevelInfo(levelNumber, levelDisplayName, applesRequired); }
             if (enemy != null) enemy.ResetToPatrol();
             if (ui != null && introLines != null && introLines.Length > 0) StartCoroutine(IntroRoutine());
         }
@@ -92,7 +103,7 @@ namespace Raranes
             else
             {
                 int missing = Mathf.Max(0, gm.applesRequired - gm.Apples);
-                ui?.ShowMessage($"Aún te faltan {missing} manzana{(missing == 1 ? "" : "s")}. Explora el bosque.", 3f);
+                ui?.ShowMessage($"Aún te faltan {missing} manzana{(missing == 1 ? "" : "s")}. La flecha te guía.", 3f);
             }
         }
 

@@ -84,6 +84,20 @@ namespace Raranes.EditorTools
                 case "item_heart": return 80f;
                 case "item_apple": return 80f;
                 case "ui_arrow": return 100f;
+                // Nivel 2 — El bosque profundo
+                case "prop_liana": return 110f;
+                case "prop_tree_deep":
+                case "prop_tree_deep_b": return 120f;
+                case "prop_root":
+                case "prop_root_v": return 100f;
+                case "fx_pit": return 100f;
+                case "prop_snakehole": return 110f;
+                case "prop_mushroom_red":
+                case "prop_mushroom_blue": return 130f;
+                case "prop_fern": return 120f;
+                case "prop_mossrock": return 95f;
+                case "fx_mist": return 64f;
+                case "fx_branch_end": return 128f;
             }
             return 100f;
         }

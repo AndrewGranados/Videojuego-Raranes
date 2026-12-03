@@ -1,14 +1,19 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Raranes
 {
-    public enum EnemyState { Patrol, Alert, Chase, Search, Return, Recovering }
+    public enum EnemyState { Patrol, Alert, Chase, Search, Return, Recovering, Diving, Underground, Emerging }
 
     /// <summary>
     /// Ssspencer en vista superior. Vive en un territorio circular (su árbol) y no sale de él.
     /// Patrulla entre puntos → si ve a Nico (cerca, dentro del territorio y sin esconderse) sisea
     /// (Alerta) → lo persigue → si lo pierde, busca en el último lugar donde lo vio → regresa.
     /// Mantiene los campos que usan las factories y la validación del proyecto.
+    ///
+    /// Nivel 2: si tiene <see cref="holes"/>, cada cierto tiempo se mete en su madriguera y
+    /// sale por otra distinta (con aviso de polvo), así que el jugador no puede memorizar dónde está.
+    /// Nunca sube a las copas ni a las ramas.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyAI : MonoBehaviour
@@ -46,8 +51,23 @@ namespace Raranes
         public float leashRange = 9f;
         public float alertTime = 0.55f;
 
+        [Header("Madrigueras (Nivel 2): aparece desde distintos lugares")]
+        public SnakeHole[] holes;
+        public int startHole;
+        public float burrowEveryMin = 8f;
+        public float burrowEveryMax = 13f;
+        public float undergroundMin = 1.8f;
+        public float undergroundMax = 2.8f;
+        [Tooltip("Segundos de aviso (polvo y temblor) antes de salir")]
+        public float warnTime = 1.3f;
+        [Tooltip("No sale a menos de esta distancia de Nico")]
+        public float minEmergeDistance = 5.5f;
+        public float holePatrolRadius = 2.6f;
+
         public EnemyState State => _state;
         public bool IsChasing => _state == EnemyState.Chase || _state == EnemyState.Alert;
+        public bool IsUnderground => _state == EnemyState.Underground;
+        bool UsesHoles => holes != null && holes.Length > 1;
 
         Rigidbody2D _rb;
         PlayerController _pc;
@@ -58,6 +78,11 @@ namespace Raranes
         float _moveSfxTimer, _ambientTimer = 3f;
         bool _facingRight = true;
         Vector2 _homePos;
+        float _burrowTimer;
+        SnakeHole _currentHole;
+        Renderer[] _renderers;
+        Vector3 _visualScale = Vector3.one;
+        Coroutine _burrowRoutine;
 
         void Awake()
         {
@@ -69,6 +94,8 @@ namespace Raranes
             _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             _homePos = transform.position;
             if (territoryCenter == Vector2.zero) territoryCenter = _homePos;
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            if (spriteRenderer != null) _visualScale = spriteRenderer.transform.localScale;
         }
 
         void Start()
@@ -83,11 +110,24 @@ namespace Raranes
                 foreach (var c in player.GetComponents<Collider2D>()) Physics2D.IgnoreCollision(bodyCollider, c, true);
             if (patrolPoints == null || patrolPoints.Length == 0)
                 patrolPoints = new[] { territoryCenter + new Vector2(-3f, -1f), territoryCenter + new Vector2(3f, -1.5f), territoryCenter + new Vector2(2f, 2f) };
+            if (UsesHoles)
+            {
+                SetHome(holes[Mathf.Clamp(startHole, 0, holes.Length - 1)]);
+                _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
+            }
         }
 
         public void ResetToPatrol()
         {
             if (_rb == null) _rb = GetComponent<Rigidbody2D>();
+            if (_burrowRoutine != null) { StopCoroutine(_burrowRoutine); _burrowRoutine = null; }
+            SetVisible(true);
+            if (UsesHoles)
+            {
+                SetHome(holes[Mathf.Clamp(startHole, 0, holes.Length - 1)]);
+                _homePos = _rb.position;
+                _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
+            }
             transform.position = _homePos;
             _rb.position = _homePos;
             _rb.linearVelocity = Vector2.zero;
@@ -113,6 +153,20 @@ namespace Raranes
                 case EnemyState.Patrol:
                 case EnemyState.Return:
                     if (sees && _captureTimer <= 0f) Enter(EnemyState.Alert);
+                    else if (UsesHoles)
+                    {
+                        _burrowTimer -= Time.deltaTime;
+                        if (_burrowTimer <= 0f) Enter(EnemyState.Diving);
+                    }
+                    break;
+                case EnemyState.Diving:
+                    if (sees && _captureTimer <= 0f) Enter(EnemyState.Alert);
+                    else if (_currentHole != null && Vector2.Distance(_rb.position, _currentHole.EmergePoint) < 0.4f)
+                        _burrowRoutine = StartCoroutine(BurrowRoutine());
+                    else if (_stateTimer > 8f) _burrowRoutine = StartCoroutine(BurrowRoutine());
+                    break;
+                case EnemyState.Underground:
+                case EnemyState.Emerging:
                     break;
                 case EnemyState.Alert:
                     if (_stateTimer >= alertTime) Enter(sees ? EnemyState.Chase : EnemyState.Search);
@@ -130,7 +184,7 @@ namespace Raranes
                     else if (_stateTimer > searchTime + 2.5f) Enter(EnemyState.Return);
                     break;
                 case EnemyState.Recovering:
-                    if (_stateTimer > 1.2f) Enter(EnemyState.Return);
+                    if (_stateTimer > 1.2f) Enter(UsesHoles ? EnemyState.Diving : EnemyState.Return);
                     break;
             }
 
@@ -170,6 +224,10 @@ namespace Raranes
                     speed = patrolSpeed * 1.1f;
                     if (Vector2.Distance(pos, target) < 0.4f) _state = EnemyState.Patrol;
                     break;
+                case EnemyState.Diving:
+                    if (_currentHole != null) target = _currentHole.EmergePoint;
+                    speed = patrolSpeed * 1.6f;
+                    break;
             }
 
             Vector2 delta = target - pos;
@@ -191,7 +249,8 @@ namespace Raranes
         bool CanSeePlayer()
         {
             if (player == null || _pc == null) return false;
-            if (_pc.IsHidden || _pc.IsCaptured || _pc.IsInvulnerable) return false;
+            if (_pc.IsHidden || _pc.IsCaptured || _pc.IsInvulnerable || _pc.IsInCanopy) return false;
+            if (_state == EnemyState.Underground || _state == EnemyState.Emerging) return false;
             if (!InTerritory(player.position, 1.5f)) return false;
             float range = _state == EnemyState.Chase ? detectionRange * 1.4f : detectionRange;
             return Vector2.Distance(transform.position, player.position) <= range;
@@ -231,12 +290,128 @@ namespace Raranes
             return best;
         }
 
+        // ------------------------------------------------------------------ madrigueras
+
+        void SetHome(SnakeHole hole)
+        {
+            if (hole == null) return;
+            _currentHole = hole;
+            Vector2 p = hole.EmergePoint;
+            transform.position = p;
+            if (_rb != null) { _rb.position = p; _rb.linearVelocity = Vector2.zero; }
+            territoryCenter = hole.transform.position;
+            float a0 = Random.Range(0f, Mathf.PI * 2f);
+            patrolPoints = new Vector2[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float a = a0 + i * Mathf.PI * 0.5f;
+                patrolPoints[i] = territoryCenter + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.75f) * holePatrolRadius;
+            }
+            _patrolIndex = 0;
+        }
+
+        SnakeHole PickNextHole()
+        {
+            Vector2 pp = player != null ? (Vector2)player.position : Vector2.zero;
+            bool playerUp = _pc != null && _pc.IsInCanopy;
+            float total = 0f;
+            var weights = new float[holes.Length];
+            for (int i = 0; i < holes.Length; i++)
+            {
+                var h = holes[i];
+                if (h == null || h == _currentHole) continue;
+                float d = Vector2.Distance(h.EmergePoint, pp);
+                if (!playerUp && d < minEmergeDistance) continue;
+                // Prefiere salir no muy lejos de Nico: así no se puede memorizar dónde está
+                weights[i] = playerUp ? 1f : 1f / (1f + d / 9f);
+                total += weights[i];
+            }
+            if (total <= 0f)
+            {
+                // Todas quedan cerca de Nico: la más lejana
+                SnakeHole far = null; float best = -1f;
+                foreach (var h in holes)
+                {
+                    if (h == null || h == _currentHole) continue;
+                    float d = Vector2.Distance(h.EmergePoint, pp);
+                    if (d > best) { best = d; far = h; }
+                }
+                return far != null ? far : _currentHole;
+            }
+            float r = Random.value * total;
+            for (int i = 0; i < holes.Length; i++)
+            {
+                r -= weights[i];
+                if (weights[i] > 0f && r <= 0f) return holes[i];
+            }
+            return holes[holes.Length - 1];
+        }
+
+        IEnumerator BurrowRoutine()
+        {
+            _state = EnemyState.Underground;
+            _stateTimer = 0f;
+            _rb.linearVelocity = Vector2.zero;
+            float vol = PlayerVolume();
+            _currentHole?.Puff(5);
+            AudioManager.Instance?.PlaySnakeMove(vol);
+            yield return ScaleVisual(1f, 0.15f, 0.35f);
+            SetVisible(false);
+
+            SnakeHole next = PickNextHole();
+            float under = Random.Range(undergroundMin, undergroundMax);
+            yield return new WaitForSeconds(Mathf.Max(0.2f, under - warnTime));
+
+            if (next != null)
+            {
+                next.Warn(warnTime);
+                float v = player != null ? Mathf.Clamp01(1f - Vector2.Distance(next.EmergePoint, player.position) / 14f) : 0.5f;
+                AudioManager.Instance?.PlaySnakeAmbient(Mathf.Max(0.25f, v));
+            }
+            yield return new WaitForSeconds(warnTime);
+
+            SetHome(next != null ? next : _currentHole);
+            _state = EnemyState.Emerging;
+            SetVisible(true);
+            _currentHole?.Puff(7);
+            AudioManager.Instance?.PlaySnakeMove(PlayerVolume());
+            yield return ScaleVisual(0.15f, 1f, 0.35f);
+
+            _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
+            _burrowRoutine = null;
+            Enter(EnemyState.Patrol);
+        }
+
+        IEnumerator ScaleVisual(float from, float to, float duration)
+        {
+            Transform v = spriteRenderer != null ? spriteRenderer.transform : null;
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.deltaTime;
+                if (v != null) v.localScale = _visualScale * Mathf.Lerp(from, to, t / duration);
+                yield return null;
+            }
+            if (v != null) v.localScale = _visualScale * to;
+        }
+
+        void SetVisible(bool visible)
+        {
+            if (_renderers != null)
+                foreach (var r in _renderers) if (r != null) r.enabled = visible;
+            if (bodyCollider != null) bodyCollider.enabled = visible;
+            if (visible && spriteRenderer != null) spriteRenderer.transform.localScale = _visualScale;
+        }
+
+        float PlayerVolume() => player != null ? Mathf.Clamp01(1f - Vector2.Distance(transform.position, player.position) / 14f) : 0.5f;
+
         // ------------------------------------------------------------------ audio y animación
 
         void UpdateAudio()
         {
             var am = AudioManager.Instance;
             if (am == null || player == null) return;
+            if (_state == EnemyState.Underground) { am.SetTension(0f); return; }
             float dist = Vector2.Distance(transform.position, player.position);
             float near = Mathf.Clamp01(1f - (dist - 2f) / 10f);
             float tension = IsChasing ? 1f : near * 0.7f;

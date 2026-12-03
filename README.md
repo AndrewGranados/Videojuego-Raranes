@@ -8,10 +8,10 @@ está enferma. Cada nivel es un día: Nico va cada vez más lejos y el bosque ca
 - **Motor:** Unity `6000.3.23f1` (2D, Input clásico).
 - **Género:** aventura 2D en vista superior: exploración libre, brincos, recolección y evasión.
 - **Diseño de los 5 niveles:** [`docs/DISENO_NIVELES.md`](docs/DISENO_NIVELES.md).
-- **Estado:** Nivel 1 jugable completo (menú, intro, instrucciones, nivel, nivel
+- **Estado:** Niveles 1 y 2 jugables (menú, intro, instrucciones, niveles, nivel
   completado y game over) con arte ilustrado HD y audio ambiental de Ssspencer.
   **71/71** comprobaciones automáticas, **6/6** pruebas PlayMode y build Windows
-  generada. Niveles 2–5 definidos en el concepto, pendientes de implementar.
+  generada. Niveles 3–5 definidos en el concepto, pendientes de implementar.
 
 ## Requisitos
 
@@ -42,6 +42,8 @@ consola (ver más abajo).
 | --- | --- |
 | Moverse (8 direcciones) | `W` `A` `S` `D` o flechas |
 | Brincar (troncos, piedras, huecos de las copas) | `Espacio` |
+| Doble brinco (Nivel 2) | `Espacio` otra vez en el aire |
+| Trepar lianas (Nivel 2) | `W` / `S` sobre la liana |
 | Entrar / interactuar (madriguera) | `E` |
 | Pausa | `Esc` |
 | Avanzar diálogo | `Espacio`, `Enter` o botón **Siguiente** |
@@ -53,7 +55,7 @@ consola (ver más abajo).
 - **3 manzanas** en 3 direcciones, en el orden que quieras:
   - **Oeste — prado:** zona tranquila; la manzana está rodeada de troncos (hay que brincar).
   - **Norte — copas de los árboles:** tablones y puentes sobre las copas; si pisas fuera
-    de los tablones caes al suelo y vuelves al último tablón (sin perder vida).
+    de los tablones caes al suelo, pierdes una vida y vuelves al último tablón.
   - **Este — árbol de Ssspencer:** Ssspencer patrulla solo su territorio; escóndete en
     los arbustos si te ve.
 - **Madriguera secreta** (sur del refugio, detrás de un arbusto): oscura, con luciérnagas
@@ -61,6 +63,19 @@ consola (ver más abajo).
 - Una **flecha** en el HUD apunta a la manzana más cercana y, con 3/3, al refugio.
 - La luz pasa de la mañana a la tarde dorada conforme juntas manzanas.
 - Al terminar, Raranes cuenta que hay que ir al **bosque profundo** (gancho al Nivel 2).
+
+## Nivel 2 — El bosque profundo (tres pisos)
+
+- Empieza y termina en la **madriguera de Nico**. Una zanja de práctica enseña el
+  **doble brinco** (ahí no se pierden vidas).
+- **5 manzanas:** 2 en el suelo (pasillo de agujeros y laberinto de raíces), 2 en las
+  **ramas bajas** y 1 en la **copa más alta**. Se sube por **lianas** (`W`/`S`).
+- **Agujeros:** pisarlos sin brincar cuesta una vida; las ramas altas piden doble brinco.
+- **Ssspencer** es más rápido y **sale de distintas madrigueras** (avisa con temblor y
+  polvo). No sube a las ramas.
+- La flecha indica qué liana trepar cuando la manzana está en otro piso.
+- Al terminar, Nico cuenta que vio un **pantano** desde la copa más alta (gancho al Nivel 3).
+- En el menú aparece **Continuar: Día 2** cuando ya se desbloqueó.
 
 ## Estructura
 
