@@ -1,8 +1,8 @@
 # Validación automática — Raranes: El último bocado
 
-Generado: 2026-11-30 22:19
+Generado: 2026-12-03 07:20
 
-**Resultado:** 71 correctas, 0 fallidas de 71 comprobaciones.
+**Resultado:** 72 correctas, 0 fallidas de 72 comprobaciones.
 
 | Resultado | Comprobación | Detalle |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ Generado: 2026-11-30 22:19
 | OK | Spritesheet Nico | 11 sprites |
 | OK | Spritesheet Ssspencer | 6 sprites |
 | OK | Spritesheet Raranes | 3 sprites |
+| OK | Sprites mejorados y arte de vista superior | 14/14 |
 | OK | PNG visible Nico | 480x192, 13 colores muestreados |
 | OK | PNG visible Ssspencer | 1152x192, 13 colores muestreados |
 | OK | PNG visible Raranes | 192x64, 13 colores muestreados |
@@ -58,24 +59,24 @@ Generado: 2026-11-30 22:19
 | OK | PNG visible Heart | 56x48, 13 colores muestreados |
 | OK | PNG visible Panel | 32x32, 5 colores muestreados |
 | OK | PNG visible Button | 32x32, 5 colores muestreados |
-| OK | Clips de audio | 17/17 |
-| OK | Prefab de Nico (control, fisica, collider, animacion) | 6 animaciones |
-| OK | Prefab de Ssspencer (IA y velocidades) | patrulla 1.4, persecucion 2.6 |
+| OK | Clips de audio | 22/22 |
+| OK | Prefab de Nico (control, fisica, collider, animacion) | 7 animaciones |
+| OK | Prefab de Ssspencer (IA y velocidades) | patrulla 1.3, persecucion 2.8 |
 | OK | Escena 2D MainMenu | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
 | OK | Escena 2D Intro | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
 | OK | Escena 2D Instructions | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
-| OK | Escena 2D Level01_ElPequenoBosque | raices 7, camara ortografica si, luces 0, fisica 3D 0, sprites 32 (nulos 0), Canvas activo |
+| OK | Escena 2D Level01_ElPequenoBosque | raices 8, camara ortografica si, luces 0, fisica 3D 0, sprites 624 (nulos 0), Canvas activo |
 | OK | Escena 2D LevelComplete | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
 | OK | Escena 2D GameOver | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
 | OK | Menu principal cableado | 5 botones, 3 paneles, cierres y 3 sliders |
-| OK | Contenido del nivel 1 | jugadores 1, enemigos 1, manzanas 3, escondites 2, refugios 1, nivel 1, HUD 1, pausa 1, camara 1 |
+| OK | Contenido del nivel 1 | jugadores 1, enemigos 1, manzanas 3, escondites 5, refugios 1, nivel 1, HUD 1, pausa 1, camara 1, portales 4, tablones 15, corazones 1 |
 | OK | Conexiones del LevelManager | Jugador, enemigo, HUD, spawn y 3 manzanas |
 | OK | Refugio conectado al nivel | OK |
-| OK | HUD del nivel | 3 corazones y textos asignados |
-| OK | Patrulla dentro del suelo B | rango 17..29.5 |
-| OK | Nico visible en el encuadre inicial | viewport (0.11, 0.13) |
-| OK | Capas de sorting asignadas en el nivel | personajes 2, mundo 12, props 11, fondo 2, medio 1 |
-| OK | Fisica del salto (altura y alcance) | altura 2.65 u, alcance 5.10 u |
+| OK | HUD del nivel | 4 corazones, textos, aviso y flecha guía |
+| OK | Ssspencer se queda en su territorio | radio 8, 4 puntos de patrulla |
+| OK | Nico visible en el encuadre inicial | viewport (0.50, 0.46) |
+| OK | Capas de sorting asignadas en el nivel (vista superior) | mundo 311, props 7, fondo 211, medio 67 |
+| OK | Brinco de Nico (alcance para los huecos de 1.8 u) | alcance 2.75 u, altura visual 0.60 u |
 | OK | Logica de GameManager (vidas, manzanas, estados) | 3 vidas, 3 manzanas, victoria y game over correctos |
 
 > Informe generado por `RaranesBuilder.BuildAll`. Comprueba estructura, contenido de escenas, física del salto y lógica de estado.
