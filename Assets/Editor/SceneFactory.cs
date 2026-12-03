@@ -226,8 +226,8 @@ namespace Raranes.EditorTools
                 "el prado al oeste, las copas de los árboles al norte\n" +
                 "y el árbol de Ssspencer al este. Hay una manzana en cada lugar.\n" +
                 "La flecha de arriba señala la más cercana; con 3/3, el refugio.\n\n" +
-                "Si Ssspencer te ve, escóndete en un arbusto. Si te atrapa,\n" +
-                "pierdes una vida y las manzanas vuelven a su lugar.\n" +
+                "Tienes 3 vidas. Pierdes una si Ssspencer te atrapa o si caes\n" +
+                "de las copas; tus manzanas se quedan contigo. Sin vidas, se reinicia.\n" +
                 "Dicen que cerca del refugio hay una madriguera secreta...",
                 23, TextAnchor.UpperLeft, Cream);
             Box(body.rectTransform, Center, Center, new Vector2(0f, 30f), new Vector2(840f, 350f));

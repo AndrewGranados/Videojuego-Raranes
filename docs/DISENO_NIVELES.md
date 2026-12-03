@@ -68,8 +68,10 @@ recogen en el orden que el jugador quiera.
   un atajo del refugio al árbol por abajo. Nunca hay que regresar por el mismo camino.
 - **Madriguera:** opcional y secreta, detrás de un arbusto al sur del refugio. Está
   oscura, iluminada solo por luciérnagas. Adentro hay un corazón extra (4.º corazón).
-- **Copas:** si Nico pisa fuera de los tablones, cae al suelo del bosque y vuelve a la
-  rampa (sin perder vida: es el nivel fácil).
+- **Vidas:** Nico tiene 3. Pierde una si Ssspencer lo atrapa (reaparece en el refugio)
+  o si cae de las copas (vuelve al último tablón seguro). Las manzanas recogidas se
+  conservan; al perder las 3 vidas hay Game Over y al reintentar todo se reinicia
+  (3 vidas y las manzanas en su lugar). El corazón de la madriguera da una 4.ª vida.
 - **HUD:** una flecha apunta a la manzana más cercana; con 3/3 apunta al refugio.
 - **Ambiente:** la luz pasa de mañana a tarde dorada conforme Nico junta manzanas
   ("volveré antes de que anochezca").

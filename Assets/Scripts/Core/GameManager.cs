@@ -33,6 +33,8 @@ namespace Raranes
         public string nextLevelSceneName = "Level02_ElBosqueProfundo";
 
         public int Lives { get; private set; }
+        /// <summary>Cómo perdió Nico su última vida (se muestra en la pantalla de Game Over).</summary>
+        public string LastDeathReason { get; set; } = "Ssspencer atrapó a Nico.";
         public int Apples { get; private set; }
         public int LevelNumber { get; private set; }
         public GameState State { get; private set; } = GameState.Menu;
@@ -60,6 +62,7 @@ namespace Raranes
         public void ResetRun()
         {
             Lives = maxLives;
+            LastDeathReason = "Ssspencer atrapó a Nico.";
             Apples = 0;
             LevelNumber = startingLevel;
             SetState(GameState.Menu);
