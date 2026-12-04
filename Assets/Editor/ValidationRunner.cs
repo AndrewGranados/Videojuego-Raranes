@@ -39,6 +39,7 @@ namespace Raranes.EditorTools
             CheckScene2D(checks);
             CheckMainMenuUI(checks);
             CheckLevelScene(checks);
+            CheckLevel2Scene(checks);
             CheckLevelVisuals(checks);
             CheckJumpPhysics(checks);
             CheckGameManagerFlow(checks);
@@ -140,6 +141,21 @@ namespace Raranes.EditorTools
             CheckSheet(checks, "Assets/Art/Characters/Nico.png", new[] { "Idle0", "Walk0", "Jump", "Fall", "Hurt", "Hide", "Death" });
             CheckSheet(checks, "Assets/Art/Characters/Ssspencer.png", new[] { "Patrol0", "Alert", "Chase0", "Capture" });
             CheckSheet(checks, "Assets/Art/Characters/Raranes.png", new[] { "Idle0", "Recover" });
+
+            string[] improved =
+            {
+                "Assets/Art/Characters/Nico/nico_run_0.png", "Assets/Art/Characters/Nico/nico_jump_3.png",
+                "Assets/Art/Characters/Ssspencer/snake_patrol_0.png", "Assets/Art/Characters/Ssspencer/snake_chase_0.png",
+                "Assets/Art/Characters/Raranes/raranes_sick_0.png", "Assets/Art/Characters/Raranes/raranes_recover_1.png",
+                "Assets/Art/TopDown/tile_grass_a.png", "Assets/Art/TopDown/tile_canopy.png", "Assets/Art/TopDown/tile_deck.png",
+                "Assets/Art/TopDown/tile_burrow.png", "Assets/Art/TopDown/prop_refuge.png", "Assets/Art/TopDown/item_apple.png",
+                "Assets/Art/TopDown/ui_arrow.png", "Assets/Art/TopDown/fx_glow.png",
+                "Assets/Art/TopDown/tile_deep_a.png", "Assets/Art/TopDown/tile_bark.png", "Assets/Art/TopDown/prop_liana.png",
+                "Assets/Art/TopDown/fx_pit.png", "Assets/Art/TopDown/prop_snakehole.png", "Assets/Art/TopDown/prop_root.png"
+            };
+            int okImproved = 0;
+            foreach (string path in improved) if (AssetDatabase.LoadAssetAtPath<Sprite>(path) != null) okImproved++;
+            Add(checks, "Sprites mejorados y arte de vista superior", okImproved == improved.Length, $"{okImproved}/{improved.Length}");
         }
 
         static void CheckSheet(List<Check> checks, string path, string[] required)
@@ -167,7 +183,14 @@ namespace Raranes.EditorTools
                 "Assets/Audio/Music/ForestMusic.wav",
                 "Assets/Audio/Music/GameOverMusic.wav",
                 "Assets/Audio/Music/VictoryMusic.wav",
-                "Assets/Audio/SFX/Jump.wav",
+                "Assets/Audio/Music/SnakeTension.wav",
+                "Assets/Audio/Music/BurrowAmbience.wav",
+                "Assets/Audio/Music/DeepForestMusic.wav",
+                "Assets/Audio/Music/DeepTension.wav",
+                "Assets/Audio/SFX/Hop.wav",
+                "Assets/Audio/SFX/Heart.wav",
+                "Assets/Audio/SFX/Fall.wav",
+                "Assets/Audio/SFX/Burrow.wav",
                 "Assets/Audio/SFX/Land.wav",
                 "Assets/Audio/SFX/Apple.wav",
                 "Assets/Audio/SFX/Detect.wav",
@@ -248,12 +271,16 @@ namespace Raranes.EditorTools
             int pauses = Count<PauseManager>();
             int follows = Count<CameraFollow2D>();
 
-            bool countsOk = players == 1 && enemies == 1 && apples == 3 && hides == 2 &&
+            int portals = Count<Portal>();
+            int decks = Count<CanopyDeck>();
+            int hearts = Count<HeartPickup>();
+            bool countsOk = players == 1 && enemies == 1 && apples == 3 && hides >= 3 && portals == 4 && decks >= 10 && hearts == 1 &&
                             shelters == 1 && levels == 1 && uis == 1 && pauses == 1 && follows == 1;
 
             Add(checks, "Contenido del nivel 1", countsOk,
                 $"jugadores {players}, enemigos {enemies}, manzanas {apples}, escondites {hides}, " +
-                $"refugios {shelters}, nivel {levels}, HUD {uis}, pausa {pauses}, camara {follows}");
+                $"refugios {shelters}, nivel {levels}, HUD {uis}, pausa {pauses}, camara {follows}, " +
+                $"portales {portals}, tablones {decks}, corazones {hearts}");
 
             LevelManager lm = UnityEngine.Object.FindFirstObjectByType<LevelManager>();
             if (lm != null)
@@ -271,20 +298,59 @@ namespace Raranes.EditorTools
             UIManager ui = UnityEngine.Object.FindFirstObjectByType<UIManager>();
             if (ui != null)
             {
-                bool hudOk = ui.hearts != null && ui.hearts.Length == 3 && ui.messageGroup != null &&
-                             ui.applesText != null && ui.levelText != null && ui.objectiveText != null;
+                bool hudOk = ui.hearts != null && ui.hearts.Length == 4 && ui.messageGroup != null &&
+                             ui.applesText != null && ui.levelText != null && ui.objectiveText != null &&
+                             ui.promptText != null && UnityEngine.Object.FindFirstObjectByType<ObjectiveArrow>() != null;
                 Add(checks, "HUD del nivel", hudOk,
-                    hudOk ? "3 corazones y textos asignados" : "Faltan referencias de HUD");
+                    hudOk ? "4 corazones, textos, aviso y flecha guía" : "Faltan referencias de HUD");
             }
 
             EnemyAI sceneEnemy = UnityEngine.Object.FindFirstObjectByType<EnemyAI>();
             if (sceneEnemy != null)
             {
-                bool patrolOk = sceneEnemy.patrolLeftX < sceneEnemy.patrolRightX &&
-                                sceneEnemy.patrolRightX <= 30f && sceneEnemy.patrolLeftX >= 16f;
-                Add(checks, "Patrulla dentro del suelo B", patrolOk,
-                    $"rango {sceneEnemy.patrolLeftX}..{sceneEnemy.patrolRightX}");
+                bool patrolOk = sceneEnemy.leashRange > 3f && sceneEnemy.patrolPoints != null && sceneEnemy.patrolPoints.Length >= 3;
+                foreach (var pp in sceneEnemy.patrolPoints ?? new Vector2[0])
+                    if (Vector2.Distance(pp, sceneEnemy.territoryCenter) > sceneEnemy.leashRange) patrolOk = false;
+                Add(checks, "Ssspencer se queda en su territorio", patrolOk,
+                    $"radio {sceneEnemy.leashRange}, {sceneEnemy.patrolPoints?.Length ?? 0} puntos de patrulla");
             }
+        }
+
+        static void CheckLevel2Scene(List<Check> checks)
+        {
+            string path = RaranesBuilder.ScenePath("Level02_ElBosqueProfundo");
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+            {
+                Add(checks, "Contenido del nivel 2", false, "La escena no existe");
+                return;
+            }
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+            int players = Count<PlayerController>(), enemies = Count<EnemyAI>(), apples = Count<AppleCollectible>();
+            int pits = Count<PitHole>(), holes = Count<SnakeHole>(), climbs = Count<ClimbZone>();
+            int decks = Count<CanopyDeck>(), hearts = Count<HeartPickup>(), hides = Count<HideSpot>();
+            int shelters = Count<ShelterZone>(), levels = Count<LevelManager>();
+            bool ok = players == 1 && enemies == 1 && apples == 5 && pits >= 4 && holes >= 4 && climbs == 3 &&
+                      decks >= 15 && hearts == 1 && hides >= 5 && shelters == 1 && levels == 1;
+            Add(checks, "Contenido del nivel 2", ok,
+                $"manzanas {apples}, agujeros {pits}, madrigueras de Ssspencer {holes}, lianas {climbs}, " +
+                $"ramas {decks}, corazones {hearts}, escondites {hides}, refugio {shelters}");
+
+            LevelManager lm = UnityEngine.Object.FindFirstObjectByType<LevelManager>();
+            ShelterZone zone = UnityEngine.Object.FindFirstObjectByType<ShelterZone>();
+            bool wired = lm != null && lm.levelNumber == 2 && lm.applesRequired == 5 && lm.enableDoubleJump &&
+                         lm.player != null && lm.enemy != null && lm.ui != null && zone != null && zone.level == lm;
+            Add(checks, "Conexiones del nivel 2 (5 manzanas, doble brinco, madriguera)", wired, wired ? "OK" : "Referencias sin asignar");
+
+            EnemyAI ai = UnityEngine.Object.FindFirstObjectByType<EnemyAI>();
+            bool snakeOk = ai != null && ai.holes != null && ai.holes.Length >= 4 && ai.chaseSpeed > 2.7f;
+            Add(checks, "Ssspencer sale de distintas madrigueras y es más rápido", snakeOk,
+                ai != null ? $"madrigueras {ai.holes?.Length ?? 0}, persecución {ai.chaseSpeed}" : "Sin Ssspencer");
+
+            ObjectiveArrow arrow = UnityEngine.Object.FindFirstObjectByType<ObjectiveArrow>();
+            bool arrowOk = arrow != null && arrow.floorSplitsY != null && arrow.floorSplitsY.Length == 2 &&
+                           arrow.links != null && arrow.links.Length == 3 && arrow.refuge != null;
+            Add(checks, "Flecha guía por pisos (suelo / ramas bajas / ramas altas)", arrowOk, arrowOk ? "OK" : "Sin configurar");
         }
 
         static int Count<T>() where T : UnityEngine.Object
@@ -298,21 +364,13 @@ namespace Raranes.EditorTools
             PlayerController pc = prefab != null ? prefab.GetComponent<PlayerController>() : null;
             if (pc == null)
             {
-                Add(checks, "Fisica del salto", false, "Sin PlayerController");
+                Add(checks, "Brinco de Nico", false, "Sin PlayerController");
                 return;
             }
-
-            float baseGravity = Mathf.Abs(Physics2D.gravity.y);
-            if (baseGravity < 0.01f) baseGravity = 9.81f;
-
-            float gravity = baseGravity * pc.gravityScale;
-            float jumpHeight = pc.jumpForce * pc.jumpForce / (2f * gravity);
-            float airTime = 2f * pc.jumpForce / gravity;
-            float horizontalReach = pc.moveSpeed * airTime;
-
-            bool pass = jumpHeight >= 2.1f && horizontalReach >= 3.5f;
-            Add(checks, "Fisica del salto (altura y alcance)", pass,
-                $"altura {jumpHeight:F2} u, alcance {horizontalReach:F2} u");
+            float reach = pc.moveSpeed * pc.hopSpeedMultiplier * pc.hopDuration;
+            bool pass = reach >= 2.3f && pc.hopHeight >= 0.3f;
+            Add(checks, "Brinco de Nico (alcance para los huecos de 1.8 u)", pass,
+                $"alcance {reach:F2} u, altura visual {pc.hopHeight:F2} u");
         }
 
         static void CheckGameManagerFlow(List<Check> checks)
@@ -461,7 +519,7 @@ namespace Raranes.EditorTools
                 Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
                 bool uiOk = canvas != null && canvas.isActiveAndEnabled;
 
-                bool spritesOk = name != "Level01_ElPequenoBosque" || sprites > 20;
+                bool spritesOk = !name.StartsWith("Level0") || sprites > 20;
                 bool physicsOk = rigidbodies3D == 0 && colliders3D == 0 && controllers3D == 0;
                 bool pass = roots > 1 && camOk && lights == 0 && physicsOk &&
                             spritesOk && nullSprites == 0 && uiOk;
@@ -530,9 +588,9 @@ namespace Raranes.EditorTools
                 }
             }
 
-            bool sortingOk = characters >= 2 && world >= 10 && props >= 7 && background >= 2 && midground >= 1;
-            Add(checks, "Capas de sorting asignadas en el nivel", sortingOk,
-                $"personajes {characters}, mundo {world}, props {props}, fondo {background}, medio {midground}");
+            bool sortingOk = world >= 50 && props >= 3 && background >= 20 && midground >= 10;
+            Add(checks, "Capas de sorting asignadas en el nivel (vista superior)", sortingOk,
+                $"mundo {world}, props {props}, fondo {background}, medio {midground}");
         }
 
         // ---------------------------------------------------------------- Informe

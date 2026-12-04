@@ -25,10 +25,26 @@ namespace Raranes
         public int maxLives = 3;
         public int startingLevel = 1;
         public int applesRequired = 3;
+        [Tooltip("Vidas máximas contando corazones extra (el corazón secreto de la madriguera)")]
+        public int bonusLifeCap = 4;
+
+        [Header("Progreso de la historia")]
+        [Tooltip("Escena del siguiente nivel (la define el LevelManager de cada nivel)")]
+        public string nextLevelSceneName = "Level02_ElBosqueProfundo";
+        [Tooltip("Escenas de los 5 niveles, en orden (Día 1 a Día 5)")]
+        public string[] levelScenes =
+        {
+            "Level01_ElPequenoBosque", "Level02_ElBosqueProfundo", "Level03_ElPantano",
+            "Level04_ElTerritorio", "Level05_LaGranManzana"
+        };
 
         public int Lives { get; private set; }
+        /// <summary>Cómo perdió Nico su última vida (se muestra en la pantalla de Game Over).</summary>
+        public string LastDeathReason { get; set; } = "Ssspencer atrapó a Nico.";
         public int Apples { get; private set; }
         public int LevelNumber { get; private set; }
+        /// <summary>Escena del nivel que se está jugando (para reiniciar el nivel correcto).</summary>
+        public string CurrentLevelScene { get; private set; }
         public GameState State { get; private set; } = GameState.Menu;
 
         public event Action<int, int> OnLivesChanged;
@@ -54,6 +70,7 @@ namespace Raranes
         public void ResetRun()
         {
             Lives = maxLives;
+            LastDeathReason = "Ssspencer atrapó a Nico.";
             Apples = 0;
             LevelNumber = startingLevel;
             SetState(GameState.Menu);
@@ -70,7 +87,10 @@ namespace Raranes
 
         public void BeginLevel(int requiredApples, int levelNumber)
         {
-            if (Lives <= 0) Lives = maxLives;
+            // Cada nivel es un día nuevo: Nico descansó y empieza con sus 3 vidas
+            // (si trae el corazón extra, lo conserva).
+            if (Lives < maxLives) Lives = maxLives;
+            CurrentLevelScene = SceneManager.GetActiveScene().name;
 
             applesRequired = Mathf.Max(1, requiredApples);
             LevelNumber = levelNumber;
@@ -111,27 +131,93 @@ namespace Raranes
             return Lives;
         }
 
+        /// <summary>Suma una vida (corazón extra) sin pasar de bonusLifeCap. Devuelve las vidas.</summary>
+        public int GainLife()
+        {
+            if (Lives < bonusLifeCap)
+            {
+                Lives++;
+                RaiseLives();
+            }
+            return Lives;
+        }
+
+        /// <summary>Nivel más alto que el jugador ha desbloqueado (se guarda entre partidas).</summary>
+        public int HighestLevelUnlocked
+        {
+            get => PlayerPrefs.GetInt("raranes_level_unlocked", 1);
+            private set { PlayerPrefs.SetInt("raranes_level_unlocked", value); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>True si la escena del siguiente nivel ya existe en Build Settings.</summary>
+        public bool NextLevelAvailable =>
+            !string.IsNullOrEmpty(nextLevelSceneName) && Application.CanStreamedLevelBeLoaded(nextLevelSceneName);
+
+        public void ContinueToNextLevel()
+        {
+            if (NextLevelAvailable)
+            {
+                Time.timeScale = 1f;
+                SetState(GameState.Playing);
+                GoToScene(nextLevelSceneName);
+            }
+            else ReturnToMenu();
+        }
+
         public void WinLevel()
         {
             if (State != GameState.Playing) return;
             if (!HasAllApples) return;
 
             SetState(GameState.LevelComplete);
+            if (HighestLevelUnlocked < LevelNumber + 1) HighestLevelUnlocked = LevelNumber + 1;
             OnLevelWon?.Invoke();
         }
+
+        string LevelToRestart => string.IsNullOrEmpty(CurrentLevelScene) ? levelSceneName : CurrentLevelScene;
 
         public void RestartLevel()
         {
             Time.timeScale = 1f;
             SetState(GameState.Playing);
-            GoToScene(levelSceneName);
+            GoToScene(LevelToRestart);
         }
 
         public void RestartFromGameOver()
         {
+            string scene = LevelToRestart;
             ResetRun();
             SetState(GameState.Playing);
-            GoToScene(levelSceneName);
+            GoToScene(scene);
+        }
+
+        /// <summary>Escena del nivel más avanzado que ya se desbloqueó y existe en el juego.</summary>
+        public string FurthestAvailableLevelScene()
+        {
+            int lvl = Mathf.Clamp(HighestLevelUnlocked, 1, levelScenes.Length);
+            for (int i = lvl; i >= 1; i--)
+            {
+                string s = levelScenes[i - 1];
+                if (Application.CanStreamedLevelBeLoaded(s)) return s;
+            }
+            return levelSceneName;
+        }
+
+        /// <summary>Número del nivel más avanzado jugable (para el botón "Continuar" del menú).</summary>
+        public int FurthestAvailableLevel()
+        {
+            string s = FurthestAvailableLevelScene();
+            int i = System.Array.IndexOf(levelScenes, s);
+            return i >= 0 ? i + 1 : 1;
+        }
+
+        /// <summary>Empieza directamente en un nivel (botón "Continuar" del menú).</summary>
+        public void StartAtLevel(string sceneName)
+        {
+            ResetRun();
+            Time.timeScale = 1f;
+            SetState(GameState.Playing);
+            GoToScene(sceneName);
         }
 
         public void ReturnToMenu()
@@ -175,7 +261,7 @@ namespace Raranes
             OnStateChanged?.Invoke(s);
         }
 
-        void RaiseLives() => OnLivesChanged?.Invoke(Lives, maxLives);
+        void RaiseLives() => OnLivesChanged?.Invoke(Lives, bonusLifeCap);
         void RaiseApples() => OnApplesChanged?.Invoke(Apples, applesRequired);
     }
 }

@@ -19,14 +19,11 @@ namespace Raranes.EditorTools
             Directory.CreateDirectory("Assets/Audio/Music");
             Directory.CreateDirectory("Assets/Audio/SFX");
 
-            Write("Assets/Audio/Music/MenuMusic.wav", MenuMusic(), true);
-            Write("Assets/Audio/Music/ForestMusic.wav", ForestMusic(), true);
-            Write("Assets/Audio/Music/GameOverMusic.wav", GameOverMusic(), false);
-            Write("Assets/Audio/Music/VictoryMusic.wav", VictoryMusic(), false);
+            // La música (Menu, Forest, SnakeTension, BurrowAmbience, Victory, GameOver) y los
+            // efectos Hop, Land, Apple, Heart, Fall y Burrow son pistas compuestas aparte y
+            // guardadas en el repo: aquí ya no se regeneran para no sobrescribirlas.
 
-            Write("Assets/Audio/SFX/Jump.wav", JumpSfx(), false);
-            Write("Assets/Audio/SFX/Land.wav", LandSfx(), false);
-            Write("Assets/Audio/SFX/Apple.wav", AppleSfx(), false);
+
             Write("Assets/Audio/SFX/Detect.wav", DetectSfx(), false);
             Write("Assets/Audio/SFX/Capture.wav", CaptureSfx(), false);
             Write("Assets/Audio/SFX/Win.wav", WinSfx(), false);
@@ -343,7 +340,7 @@ namespace Raranes.EditorTools
             AudioImporter ai = AssetImporter.GetAtPath(path) as AudioImporter;
             if (ai != null)
             {
-                ai.forceToMono = true;
+                ai.forceToMono = !music;
                 AudioImporterSampleSettings s = ai.defaultSampleSettings;
                 s.loadType = music ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
                 s.compressionFormat = AudioCompressionFormat.PCM;

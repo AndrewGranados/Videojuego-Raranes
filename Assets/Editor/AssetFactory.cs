@@ -6,9 +6,16 @@ using Raranes;
 
 namespace Raranes.EditorTools
 {
-    /// <summary>Construye los prefabs reutilizables del juego.</summary>
+    /// <summary>
+    /// Construye los prefabs reutilizables del juego (vista superior estilo Zelda).
+    /// Nico, Ssspencer y Raranes usan los sprites mejorados de Assets/Art/Characters/&lt;Nombre&gt;/.
+    /// </summary>
     public static class AssetFactory
     {
+        public const string CharDir = "Assets/Art/Characters";
+        public const string TopDownDir = "Assets/Art/TopDown";
+        public const string AdditiveMatPath = TopDownDir + "/AdditiveGlow.mat";
+
         static Font _uiFont;
 
         public static Font UIFont
@@ -33,6 +40,14 @@ namespace Raranes.EditorTools
             Directory.CreateDirectory("Assets/Prefabs/Environment");
             AssetDatabase.Refresh();
 
+            // Asegura que el arte top-down tenga su configuración de importación
+            if (AssetDatabase.IsValidFolder(TopDownDir))
+                AssetDatabase.ImportAsset(TopDownDir, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
+            foreach (string c in new[] { "Nico", "Ssspencer", "Raranes" })
+                if (AssetDatabase.IsValidFolder($"{CharDir}/{c}"))
+                    AssetDatabase.ImportAsset($"{CharDir}/{c}", ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
+
+            GetAdditiveMaterial();
             BuildGameSystems();
             BuildPlayer();
             BuildEnemy();
@@ -45,29 +60,25 @@ namespace Raranes.EditorTools
             Debug.Log("RARANES: prefabs creados.");
         }
 
-        static Sprite S(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        public static Sprite S(string path)
+        {
+            var s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (s == null) Debug.LogError($"RARANES: falta el sprite {path}");
+            return s;
+        }
+        public static Sprite TD(string name) => S($"{TopDownDir}/{name}.png");
+        public static Sprite Char(string character, string file) => S($"{CharDir}/{character}/{file}.png");
         static AudioClip Clip(string path) => AssetDatabase.LoadAssetAtPath<AudioClip>(path);
 
-        static Dictionary<string, Sprite> LoadSheet(string path)
+        static Sprite[] CharFrames(string character, string prefix, params int[] idx)
         {
-            var dict = new Dictionary<string, Sprite>();
-            foreach (UnityEngine.Object o in AssetDatabase.LoadAllAssetsAtPath(path))
+            var list = new List<Sprite>();
+            foreach (int i in idx)
             {
-                Sprite s = o as Sprite;
-                if (s != null) dict[s.name] = s;
+                var s = Char(character, $"{prefix}_{i}");
+                if (s != null) list.Add(s);
             }
-            return dict;
-        }
-
-        static Sprite[] Frames(Dictionary<string, Sprite> dict, params string[] names)
-        {
-            Sprite[] result = new Sprite[names.Length];
-            for (int i = 0; i < names.Length; i++)
-            {
-                if (!dict.TryGetValue(names[i], out result[i]))
-                    Debug.LogError($"RARANES: falta el sprite '{names[i]}'.");
-            }
-            return result;
+            return list.ToArray();
         }
 
         static SpriteAnimation Anim(string name, Sprite[] frames, float fps, bool loop = true)
@@ -81,6 +92,32 @@ namespace Raranes.EditorTools
             UnityEngine.Object.DestroyImmediate(go);
         }
 
+        /// <summary>Material aditivo para luces falsas (luciérnagas, brillo de Nico en la madriguera).</summary>
+        public static Material GetAdditiveMaterial()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(AdditiveMatPath);
+            if (mat != null) return mat;
+            Shader sh = Shader.Find("Legacy Shaders/Particles/Additive");
+            if (sh == null) sh = Shader.Find("Mobile/Particles/Additive");
+            if (sh == null) sh = Shader.Find("Sprites/Default");
+            mat = new Material(sh) { name = "AdditiveGlow" };
+            Directory.CreateDirectory(TopDownDir);
+            AssetDatabase.CreateAsset(mat, AdditiveMatPath);
+            return mat;
+        }
+
+        public static SpriteRenderer AddSprite(Transform parent, string name, Sprite sprite, string layer, int order, Vector3 localPos)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingLayerName = layer;
+            sr.sortingOrder = order;
+            return sr;
+        }
+
         static void BuildGameSystems()
         {
             GameObject go = new GameObject("GameSystems");
@@ -91,7 +128,9 @@ namespace Raranes.EditorTools
             gm.levelSceneName = "Level01_ElPequenoBosque";
             gm.gameOverSceneName = "GameOver";
             gm.levelCompleteSceneName = "LevelComplete";
+            gm.nextLevelSceneName = "Level02_ElBosqueProfundo";
             gm.maxLives = 3;
+            gm.bonusLifeCap = 4;
             gm.startingLevel = 1;
             gm.applesRequired = 3;
 
@@ -100,9 +139,16 @@ namespace Raranes.EditorTools
             am.forestMusic = Clip("Assets/Audio/Music/ForestMusic.wav");
             am.gameOverMusic = Clip("Assets/Audio/Music/GameOverMusic.wav");
             am.victoryMusic = Clip("Assets/Audio/Music/VictoryMusic.wav");
-            am.jumpSfx = Clip("Assets/Audio/SFX/Jump.wav");
+            am.tensionMusic = Clip("Assets/Audio/Music/SnakeTension.wav");
+            am.burrowMusic = Clip("Assets/Audio/Music/BurrowAmbience.wav");
+            am.deepForestMusic = Clip("Assets/Audio/Music/DeepForestMusic.wav");
+            am.deepTensionMusic = Clip("Assets/Audio/Music/DeepTension.wav");
+            am.jumpSfx = Clip("Assets/Audio/SFX/Hop.wav");
             am.landSfx = Clip("Assets/Audio/SFX/Land.wav");
             am.appleSfx = Clip("Assets/Audio/SFX/Apple.wav");
+            am.heartSfx = Clip("Assets/Audio/SFX/Heart.wav");
+            am.fallSfx = Clip("Assets/Audio/SFX/Fall.wav");
+            am.burrowSfx = Clip("Assets/Audio/SFX/Burrow.wav");
             am.detectSfx = Clip("Assets/Audio/SFX/Detect.wav");
             am.captureSfx = Clip("Assets/Audio/SFX/Capture.wav");
             am.winSfx = Clip("Assets/Audio/SFX/Win.wav");
@@ -120,90 +166,136 @@ namespace Raranes.EditorTools
 
         static void BuildPlayer()
         {
-            var nico = LoadSheet("Assets/Art/Characters/Nico.png");
             GameObject go = new GameObject("Nico");
             go.tag = "Player";
             go.layer = RaranesBuilder.PlayerLayer;
 
-            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = nico["Idle0"];
-            sr.sortingLayerName = RaranesBuilder.SortingCharacters;
-            sr.sortingOrder = 10;
-
             Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 3f;
+            rb.gravityScale = 0f;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
-            CapsuleCollider2D col = go.AddComponent<CapsuleCollider2D>();
-            col.size = new Vector2(0.65f, 1.1f);
-            col.offset = new Vector2(0f, 0.55f);
-            col.direction = CapsuleDirection2D.Vertical;
+            // Collider solo en los pies (vista superior: pasa por detrás de las copas)
+            BoxCollider2D col = go.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(0.7f, 0.32f);
+            col.offset = new Vector2(0f, 0.16f);
+            var noFriction = new PhysicsMaterial2D("SinFriccion") { friction = 0f, bounciness = 0f };
+            string matPath = "Assets/Prefabs/Characters/SinFriccion.physicsMaterial2D";
+            if (AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(matPath) == null) AssetDatabase.CreateAsset(noFriction, matPath);
+            col.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(matPath);
 
-            GameObject groundCheck = new GameObject("GroundCheck");
-            groundCheck.transform.SetParent(go.transform, false);
-            groundCheck.transform.localPosition = new Vector3(0f, 0.06f, 0f);
+            SpriteRenderer shadow = AddSprite(go.transform, "Sombra", TD("fx_shadow"), RaranesBuilder.SortingWorld, 0, new Vector3(0f, 0.06f, 0f));
+            SpriteRenderer sr = AddSprite(go.transform, "Visual", Char("Nico", "nico_run_0"), RaranesBuilder.SortingWorld, 2, Vector3.zero);
+
+            SpriteRenderer glow = AddSprite(go.transform, "Brillo", TD("fx_glow"), RaranesBuilder.SortingMidground, 900, new Vector3(0f, 0.6f, 0f));
+            glow.sharedMaterial = GetAdditiveMaterial();
+            glow.color = new Color(1f, 0.92f, 0.75f, 0.35f);
+            glow.transform.localScale = Vector3.one * 2.2f;
+            glow.gameObject.SetActive(false);
 
             SpriteAnimator anim = go.AddComponent<SpriteAnimator>();
             anim.target = sr;
             anim.defaultState = "Idle";
             anim.animations = new[]
             {
-                Anim("Idle", Frames(nico, "Idle0", "Idle1"), 4f),
-                Anim("Walk", Frames(nico, "Walk0", "Walk1", "Walk2", "Walk3"), 8f),
-                Anim("Jump", Frames(nico, "Jump"), 8f, false),
-                Anim("Fall", Frames(nico, "Fall"), 8f, false),
-                Anim("Hurt", Frames(nico, "Hurt"), 6f, false),
-                Anim("Hide", Frames(nico, "Hide"), 4f)
+                Anim("Idle", CharFrames("Nico", "nico_run", 0), 1f),
+                Anim("Walk", CharFrames("Nico", "nico_run", 0, 1, 2, 3, 4, 5, 6), 14f),
+                Anim("Jump", CharFrames("Nico", "nico_jump", 1, 2), 9f, false),
+                Anim("Fall", CharFrames("Nico", "nico_jump", 3, 4), 9f, false),
+                Anim("Hurt", CharFrames("Nico", "nico_jump", 0), 6f, false),
+                Anim("Hide", CharFrames("Nico", "nico_run", 0), 1f),
+                Anim("Interact", CharFrames("Nico", "nico_interact", 0, 1), 6f, false)
             };
 
             PlayerController pc = go.AddComponent<PlayerController>();
             pc.spriteRenderer = sr;
             pc.animator = anim;
-            pc.groundCheck = groundCheck.transform;
-            pc.groundLayer = RaranesBuilder.GroundMask;
-            pc.moveSpeed = 6f;
-            pc.jumpForce = 12.5f;
-            pc.gravityScale = 3f;
-            pc.groundCheckRadius = 0.14f;
+            pc.visual = sr.transform;
+            pc.shadow = shadow.transform;
+            pc.dust = BuildDust(go.transform);
+            pc.moveSpeed = 5f;
+            pc.hopDuration = 0.5f;
+            pc.hopHeight = 0.6f;
 
+            go.AddComponent<YSort>();
             SavePrefab(go, "Assets/Prefabs/Characters/Nico.prefab");
+        }
+
+        static ParticleSystem BuildDust(Transform parent)
+        {
+            var go = new GameObject("Polvo");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.duration = 0.3f; main.loop = false; main.playOnAwake = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 1.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
+            main.startColor = new Color(0.86f, 0.78f, 0.64f, 0.85f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 40;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 10) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.3f;
+            var colorLife = ps.colorOverLifetime;
+            colorLife.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            colorLife.color = grad;
+            var dust = TD("fx_dust");
+            if (dust != null)
+            {
+                var sheet = ps.textureSheetAnimation;
+                sheet.enabled = true;
+                sheet.mode = ParticleSystemAnimationMode.Sprites;
+                sheet.AddSprite(dust);
+            }
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sortingLayerName = RaranesBuilder.SortingMidground;
+            r.sortingOrder = 800;
+            var m = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            if (m != null) r.sharedMaterial = m;
+            return ps;
         }
 
         static void BuildEnemy()
         {
-            var snake = LoadSheet("Assets/Art/Characters/Ssspencer.png");
             GameObject go = new GameObject("Ssspencer");
             go.layer = RaranesBuilder.EnemyLayer;
 
-            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = snake["Patrol0"];
-            sr.sortingLayerName = RaranesBuilder.SortingCharacters;
-            sr.sortingOrder = 8;
-
             Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 3f;
+            rb.gravityScale = 0f;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
             BoxCollider2D col = go.AddComponent<BoxCollider2D>();
-            col.size = new Vector2(1.5f, 0.9f);
-            col.offset = new Vector2(0f, 0.45f);
+            col.size = new Vector2(1.1f, 0.4f);
+            col.offset = new Vector2(0f, 0.2f);
+
+            SpriteRenderer shadow = AddSprite(go.transform, "Sombra", TD("fx_shadow"), RaranesBuilder.SortingWorld, 0, new Vector3(0f, 0.08f, 0f));
+            shadow.transform.localScale = new Vector3(1.7f, 1.3f, 1f);
+            SpriteRenderer sr = AddSprite(go.transform, "Visual", Char("Ssspencer", "snake_patrol_0"), RaranesBuilder.SortingWorld, 2, Vector3.zero);
 
             GameObject vision = new GameObject("VisionOrigin");
             vision.transform.SetParent(go.transform, false);
-            vision.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+            vision.transform.localPosition = new Vector3(0f, 0.6f, 0f);
 
             SpriteAnimator anim = go.AddComponent<SpriteAnimator>();
             anim.target = sr;
             anim.defaultState = "Patrol";
             anim.animations = new[]
             {
-                Anim("Patrol", Frames(snake, "Patrol0", "Patrol1"), 5f),
-                Anim("Alert", Frames(snake, "Alert"), 6f),
-                Anim("Chase", Frames(snake, "Chase0", "Chase1"), 8f),
-                Anim("Capture", Frames(snake, "Capture"), 6f, false)
+                Anim("Patrol", CharFrames("Ssspencer", "snake_patrol", 0, 1, 2, 3, 4, 5, 6), 8f),
+                Anim("Alert", CharFrames("Ssspencer", "snake_attack", 0, 1), 6f),
+                Anim("Chase", CharFrames("Ssspencer", "snake_chase", 0, 1, 2, 3, 4), 12f),
+                Anim("Capture", CharFrames("Ssspencer", "snake_attack", 2, 3), 8f, false)
             };
 
             EnemyAI ai = go.AddComponent<EnemyAI>();
@@ -213,33 +305,34 @@ namespace Raranes.EditorTools
             ai.visionOrigin = vision.transform;
             ai.groundLayer = RaranesBuilder.GroundMask;
             ai.obstacleLayer = RaranesBuilder.GroundMask;
-            ai.patrolLeftX = 17f;
-            ai.patrolRightX = 29.5f;
-            ai.patrolOrigin = new Vector2(23f, 0.1f);
-            ai.patrolSpeed = 1.4f;
-            ai.chaseSpeed = 2.6f;
-            ai.detectionRange = 7f;
-            ai.fieldOfView = 110f;
-            ai.loseInterestTime = 2.5f;
-            ai.chaseDuration = 7f;
-            ai.searchTime = 1.6f;
-            ai.captureDistance = 1.05f;
+            ai.patrolSpeed = 1.3f;
+            ai.chaseSpeed = 2.8f;
+            ai.detectionRange = 5f;
+            ai.fieldOfView = 360f;
+            ai.loseInterestTime = 2f;
+            ai.chaseDuration = 6f;
+            ai.searchTime = 1.8f;
+            ai.captureDistance = 0.85f;
             ai.captureCooldown = 2.5f;
-            ai.leashRange = 10f;
+            ai.leashRange = 8f;
 
+            go.AddComponent<YSort>();
             SavePrefab(go, "Assets/Prefabs/Enemies/Ssspencer.prefab");
         }
 
         static void BuildApple()
         {
             GameObject go = new GameObject("Manzana");
+            SpriteRenderer shadow = AddSprite(go.transform, "Sombra", TD("fx_shadow"), RaranesBuilder.SortingProps, 4, new Vector3(0f, -0.42f, 0f));
+            shadow.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = S("Assets/Art/Items/Apple.png");
+            sr.sprite = TD("item_apple");
             sr.sortingLayerName = RaranesBuilder.SortingProps;
             sr.sortingOrder = 5;
 
             CircleCollider2D col = go.AddComponent<CircleCollider2D>();
-            col.radius = 0.4f;
+            col.radius = 0.5f;
+            col.offset = new Vector2(0f, -0.3f);
             col.isTrigger = true;
 
             AppleCollectible apple = go.AddComponent<AppleCollectible>();
@@ -253,13 +346,13 @@ namespace Raranes.EditorTools
         {
             GameObject go = new GameObject("Escondite");
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = S("Assets/Art/Environment/HideBush.png");
-            sr.sortingLayerName = RaranesBuilder.SortingProps;
-            sr.sortingOrder = 4;
+            sr.sprite = TD("prop_bush");
+            sr.sortingLayerName = RaranesBuilder.SortingWorld;
+            sr.sortingOrder = 0;
 
             BoxCollider2D col = go.AddComponent<BoxCollider2D>();
-            col.size = new Vector2(2f, 1.1f);
-            col.offset = new Vector2(0f, 0.55f);
+            col.size = new Vector2(2.1f, 0.9f);
+            col.offset = new Vector2(0f, 0.45f);
             col.isTrigger = true;
 
             go.AddComponent<HideSpot>();
@@ -270,30 +363,38 @@ namespace Raranes.EditorTools
         {
             GameObject go = new GameObject("Refugio");
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = S("Assets/Art/Environment/Shelter.png");
+            sr.sprite = TD("prop_refuge");
             sr.sortingLayerName = RaranesBuilder.SortingWorld;
-            sr.sortingOrder = 3;
+            sr.sortingOrder = 0;
 
-            BoxCollider2D col = go.AddComponent<BoxCollider2D>();
-            col.size = new Vector2(2.4f, 2f);
-            col.offset = new Vector2(0f, 1f);
-            col.isTrigger = true;
+            // Paredes del refugio con hueco en la puerta
+            var left = go.AddComponent<BoxCollider2D>();
+            left.size = new Vector2(1.35f, 1.6f); left.offset = new Vector2(-1.25f, 0.8f);
+            var right = go.AddComponent<BoxCollider2D>();
+            right.size = new Vector2(1.35f, 1.6f); right.offset = new Vector2(1.25f, 0.8f);
+            var back = go.AddComponent<BoxCollider2D>();
+            back.size = new Vector2(1.2f, 1.0f); back.offset = new Vector2(0f, 1.3f);
 
-            go.AddComponent<ShelterZone>();
+            // Zona de entrega (puerta)
+            GameObject door = new GameObject("Puerta");
+            door.transform.SetParent(go.transform, false);
+            door.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            BoxCollider2D trigger = door.AddComponent<BoxCollider2D>();
+            trigger.size = new Vector2(1.3f, 0.9f);
+            trigger.isTrigger = true;
+            door.AddComponent<ShelterZone>();
 
             GameObject label = new GameObject("Label");
             label.transform.SetParent(go.transform, false);
-            label.transform.localPosition = new Vector3(0f, 2.7f, 0f);
-
+            label.transform.localPosition = new Vector3(0f, 3.5f, 0f);
             TextMesh tm = label.AddComponent<TextMesh>();
             tm.text = "REFUGIO";
             tm.font = UIFont;
             tm.fontSize = 48;
-            tm.characterSize = 0.08f;
+            tm.characterSize = 0.07f;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
-            tm.color = PixelArt.Hex("#f4e4c1");
-
+            tm.color = PixelArt.Hex("#fff4d8");
             MeshRenderer mr = label.GetComponent<MeshRenderer>();
             mr.sharedMaterial = UIFont.material;
             mr.sortingLayerName = RaranesBuilder.SortingForeground;

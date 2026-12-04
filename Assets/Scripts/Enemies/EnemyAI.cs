@@ -1,9 +1,20 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Raranes
 {
-    public enum EnemyState { Patrol, Alert, Chase, Search, Return, Recovering }
+    public enum EnemyState { Patrol, Alert, Chase, Search, Return, Recovering, Diving, Underground, Emerging }
 
+    /// <summary>
+    /// Ssspencer en vista superior. Vive en un territorio circular (su árbol) y no sale de él.
+    /// Patrulla entre puntos → si ve a Nico (cerca, dentro del territorio y sin esconderse) sisea
+    /// (Alerta) → lo persigue → si lo pierde, busca en el último lugar donde lo vio → regresa.
+    /// Mantiene los campos que usan las factories y la validación del proyecto.
+    ///
+    /// Nivel 2: si tiene <see cref="holes"/>, cada cierto tiempo se mete en su madriguera y
+    /// sale por otra distinta (con aviso de polvo), así que el jugador no puede memorizar dónde está.
+    /// Nunca sube a las copas ni a las ramas.
+    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyAI : MonoBehaviour
     {
@@ -14,58 +25,77 @@ namespace Raranes
         public Transform visionOrigin;
         public Collider2D bodyCollider;
 
-        [Header("Capas")]
+        [Header("Capas (compatibilidad)")]
         public LayerMask groundLayer;
         public LayerMask obstacleLayer;
 
-        [Header("Patrulla")]
+        [Header("Territorio y patrulla")]
+        public Vector2 territoryCenter;
+        public Vector2[] patrolPoints;
+        public float patrolSpeed = 1.3f;
+        public float chaseSpeed = 2.7f;
+        [Tooltip("Compatibilidad con la versión lateral")]
         public float patrolLeftX = 18f;
-        public float patrolRightX = 29f;
-        public float patrolSpeed = 1.4f;
-        public float chaseSpeed = 2.6f;
+        public float patrolRightX = 26f;
         public Vector2 patrolOrigin;
 
-        [Header("Deteccion")]
-        public float detectionRange = 7f;
-        public float fieldOfView = 110f;
-        public float loseInterestTime = 2.5f;
+        [Header("Detección")]
+        public float detectionRange = 5.5f;
+        public float fieldOfView = 360f;
+        public float loseInterestTime = 2.0f;
         public float chaseDuration = 7f;
-        public float searchTime = 1.6f;
-        public float captureDistance = 1.05f;
+        public float searchTime = 1.8f;
+        public float captureDistance = 0.9f;
         public float captureCooldown = 2.5f;
-        public float leashRange = 10f;
+        [Tooltip("Radio del territorio: Ssspencer no persigue fuera de él")]
+        public float leashRange = 9f;
+        public float alertTime = 0.55f;
 
-        [Header("Suelo")]
-        public float edgeCheckDistance = 0.65f;
-        public float groundProbeDepth = 1.6f;
+        [Header("Madrigueras (Nivel 2): aparece desde distintos lugares")]
+        public SnakeHole[] holes;
+        public int startHole;
+        public float burrowEveryMin = 8f;
+        public float burrowEveryMax = 13f;
+        public float undergroundMin = 1.8f;
+        public float undergroundMax = 2.8f;
+        [Tooltip("Segundos de aviso (polvo y temblor) antes de salir")]
+        public float warnTime = 1.3f;
+        [Tooltip("No sale a menos de esta distancia de Nico")]
+        public float minEmergeDistance = 5.5f;
+        public float holePatrolRadius = 2.6f;
 
         public EnemyState State => _state;
         public bool IsChasing => _state == EnemyState.Chase || _state == EnemyState.Alert;
+        public bool IsUnderground => _state == EnemyState.Underground;
+        bool UsesHoles => holes != null && holes.Length > 1;
 
         Rigidbody2D _rb;
+        PlayerController _pc;
         EnemyState _state = EnemyState.Patrol;
-        int _dir = 1;
-        float _stateTimer;
-        float _lastSeen = -999f;
-        float _chaseTimer;
-        float _captureTimer;
-        bool _canCapture = true;
-        float _searchFlipTimer;
-        float _patrolCenterX;
-        float _snakeMoveTimer;
-        float _snakeChaseTimer;
-        float _snakeAmbientTimer = 2f;
-        bool _initialized;
+        int _patrolIndex;
+        float _stateTimer, _chaseTimer, _lastSeenTime, _captureTimer, _waitTimer;
+        Vector2 _lastSeenPos;
+        float _moveSfxTimer, _ambientTimer = 3f;
+        bool _facingRight = true;
+        Vector2 _homePos;
+        float _burrowTimer;
+        SnakeHole _currentHole;
+        Renderer[] _renderers;
+        Vector3 _visualScale = Vector3.one;
+        Coroutine _burrowRoutine;
 
         void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-            if (animator == null) animator = GetComponent<SpriteAnimator>();
-
-            _rb.gravityScale = 3f;
+            if (animator == null) animator = GetComponentInChildren<SpriteAnimator>();
+            _rb.gravityScale = 0f;
             _rb.freezeRotation = true;
             _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            _homePos = transform.position;
+            if (territoryCenter == Vector2.zero) territoryCenter = _homePos;
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            if (spriteRenderer != null) _visualScale = spriteRenderer.transform.localScale;
         }
 
         void Start()
@@ -75,305 +105,349 @@ namespace Raranes
                 GameObject go = GameObject.FindGameObjectWithTag("Player");
                 if (go != null) player = go.transform;
             }
-
+            if (player != null) _pc = player.GetComponent<PlayerController>();
             if (player != null && bodyCollider != null)
+                foreach (var c in player.GetComponents<Collider2D>()) Physics2D.IgnoreCollision(bodyCollider, c, true);
+            if (patrolPoints == null || patrolPoints.Length == 0)
+                patrolPoints = new[] { territoryCenter + new Vector2(-3f, -1f), territoryCenter + new Vector2(3f, -1.5f), territoryCenter + new Vector2(2f, 2f) };
+            if (UsesHoles)
             {
-                Collider2D pc = player.GetComponent<Collider2D>();
-                if (pc != null) Physics2D.IgnoreCollision(bodyCollider, pc);
-            }
-
-            _patrolCenterX = (patrolLeftX + patrolRightX) * 0.5f;
-            if (patrolOrigin == Vector2.zero) patrolOrigin = transform.position;
-            _initialized = true;
-            ResetToPatrol();
-        }
-
-        void Update()
-        {
-            if (!_initialized || Time.timeScale == 0f) return;
-            if (player == null) return;
-
-            if (!_canCapture)
-            {
-                _captureTimer -= Time.deltaTime;
-                if (_captureTimer <= 0f) _canCapture = true;
-            }
-
-            bool visible = CanSeePlayer();
-            if (visible) _lastSeen = Time.time;
-
-            switch (_state)
-            {
-                case EnemyState.Patrol: TickPatrol(visible); break;
-                case EnemyState.Alert: TickAlert(visible); break;
-                case EnemyState.Chase: TickChase(visible); break;
-                case EnemyState.Search: TickSearch(visible); break;
-                case EnemyState.Return: TickReturn(visible); break;
-                case EnemyState.Recovering: TickRecovering(); break;
-            }
-
-            TickSnakeAudio();
-            UpdateAnimation();
-        }
-
-        void TickSnakeAudio()
-        {
-            if (player == null || AudioManager.Instance == null) return;
-
-            float distance = Vector2.Distance(transform.position, player.position);
-            float proximity = Mathf.Clamp01(1f - distance / 18f);
-            _snakeMoveTimer -= Time.deltaTime;
-            _snakeChaseTimer -= Time.deltaTime;
-            _snakeAmbientTimer -= Time.deltaTime;
-
-            if (_snakeAmbientTimer <= 0f && proximity > 0.05f)
-            {
-                AudioManager.Instance.PlaySnakeAmbient(0.35f + proximity * 0.4f);
-                _snakeAmbientTimer = 9f;
-            }
-
-            if (_state == EnemyState.Chase && _snakeChaseTimer <= 0f)
-            {
-                AudioManager.Instance.PlaySnakeChase(0.5f + proximity * 0.5f);
-                _snakeChaseTimer = 1.6f;
-            }
-            else if ((_state == EnemyState.Patrol || _state == EnemyState.Search || _state == EnemyState.Return) &&
-                     _snakeMoveTimer <= 0f && _rb != null && Mathf.Abs(_rb.linearVelocity.x) > 0.15f)
-            {
-                AudioManager.Instance.PlaySnakeMove(0.28f + proximity * 0.35f);
-                _snakeMoveTimer = 0.72f;
-            }
-        }
-
-        void TickPatrol(bool visible)
-        {
-            if (visible) { EnterAlert(); return; }
-
-            if (transform.position.x >= patrolRightX) _dir = -1;
-            else if (transform.position.x <= patrolLeftX) _dir = 1;
-
-            if (!GroundAhead(_dir)) _dir *= -1;
-            Face(_dir);
-            MoveHorizontal(_dir * patrolSpeed);
-        }
-
-        void TickAlert(bool visible)
-        {
-            StopHorizontal();
-            FaceTowardsPlayer();
-
-            _stateTimer -= Time.deltaTime;
-            if (_stateTimer <= 0f)
-            {
-                if (visible) EnterChase();
-                else EnterSearch();
-            }
-        }
-
-        void TickChase(bool visible)
-        {
-            _chaseTimer += Time.deltaTime;
-
-            float dx = player.position.x - transform.position.x;
-            int dir = dx >= 0f ? 1 : -1;
-            Face(dir);
-
-            if (Vector2.Distance(transform.position, player.position) <= captureDistance)
-            {
-                TryCapturePlayer();
-                return;
-            }
-
-            PlayerController pc = player.GetComponent<PlayerController>();
-            bool lost = !visible || (pc != null && pc.IsHidden);
-            bool tooLong = _chaseTimer > chaseDuration;
-            bool tooFar = Mathf.Abs(transform.position.x - _patrolCenterX) > leashRange;
-
-            if ((lost && Time.time - _lastSeen > loseInterestTime) || tooLong || tooFar)
-            {
-                EnterSearch();
-                return;
-            }
-
-            if (GroundAhead(dir)) MoveHorizontal(dir * chaseSpeed);
-            else StopHorizontal();
-        }
-
-        void TickSearch(bool visible)
-        {
-            StopHorizontal();
-            if (visible) { EnterAlert(); return; }
-
-            _stateTimer -= Time.deltaTime;
-            _searchFlipTimer -= Time.deltaTime;
-            if (_searchFlipTimer <= 0f)
-            {
-                _dir *= -1;
-                Face(_dir);
-                _searchFlipTimer = 0.45f;
-            }
-
-            if (_stateTimer <= 0f) EnterReturn();
-        }
-
-        void TickReturn(bool visible)
-        {
-            if (visible) { EnterAlert(); return; }
-
-            float dx = _patrolCenterX - transform.position.x;
-            if (Mathf.Abs(dx) < 0.4f) { EnterPatrol(); return; }
-
-            int dir = dx >= 0f ? 1 : -1;
-            Face(dir);
-            if (GroundAhead(dir)) MoveHorizontal(dir * patrolSpeed);
-            else EnterPatrol();
-        }
-
-        void TickRecovering()
-        {
-            StopHorizontal();
-            _stateTimer -= Time.deltaTime;
-            if (_stateTimer <= 0f) EnterPatrol();
-        }
-
-        void EnterPatrol() { _state = EnemyState.Patrol; _chaseTimer = 0f; }
-
-        void EnterAlert()
-        {
-            if (_state == EnemyState.Alert) return;
-
-            _state = EnemyState.Alert;
-            _stateTimer = 0.45f;
-            _chaseTimer = 0f;
-            StopHorizontal();
-            FaceTowardsPlayer();
-            AudioManager.Instance?.PlaySnakeAlert(0.75f + ProximityVolume() * 0.25f);
-            _snakeChaseTimer = 0f;
-        }
-
-        void EnterChase()
-        {
-            _state = EnemyState.Chase;
-            _chaseTimer = 0f;
-            _lastSeen = Time.time;
-            _snakeChaseTimer = 0f;
-        }
-
-        float ProximityVolume()
-        {
-            if (player == null) return 0.5f;
-            return Mathf.Clamp01(1f - Vector2.Distance(transform.position, player.position) / 18f);
-        }
-
-        void EnterSearch()
-        {
-            _state = EnemyState.Search;
-            _stateTimer = searchTime;
-            _searchFlipTimer = 0.45f;
-            StopHorizontal();
-        }
-
-        void EnterReturn() { _state = EnemyState.Return; }
-
-        void TryCapturePlayer()
-        {
-            if (!_canCapture) return;
-
-            PlayerController pc = player.GetComponent<PlayerController>();
-            if (pc == null || pc.IsHidden) return;
-
-            if (pc.TryCapture())
-            {
-                _canCapture = false;
-                _captureTimer = captureCooldown;
-                _state = EnemyState.Recovering;
-                _stateTimer = 0.9f;
-                StopHorizontal();
-                AudioManager.Instance?.PlaySnakeCapture(0.85f + ProximityVolume() * 0.15f);
-                if (animator != null) animator.Play("Capture", true);
+                SetHome(holes[Mathf.Clamp(startHole, 0, holes.Length - 1)]);
+                _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
             }
         }
 
         public void ResetToPatrol()
         {
+            if (_rb == null) _rb = GetComponent<Rigidbody2D>();
+            if (_burrowRoutine != null) { StopCoroutine(_burrowRoutine); _burrowRoutine = null; }
+            SetVisible(true);
+            if (UsesHoles)
+            {
+                SetHome(holes[Mathf.Clamp(startHole, 0, holes.Length - 1)]);
+                _homePos = _rb.position;
+                _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
+            }
+            transform.position = _homePos;
+            _rb.position = _homePos;
+            _rb.linearVelocity = Vector2.zero;
             _state = EnemyState.Patrol;
-            _chaseTimer = 0f;
-            _lastSeen = -999f;
-            _canCapture = true;
-            _dir = 1;
-
-            if (_rb != null) _rb.linearVelocity = Vector2.zero;
-            if (patrolOrigin != Vector2.zero)
-                transform.position = new Vector3(patrolOrigin.x, patrolOrigin.y, transform.position.z);
-
-            if (animator != null) animator.Play("Patrol", true);
+            _stateTimer = 0f;
+            _captureTimer = 0f;
+            AudioManager.Instance?.SetTension(0f);
         }
 
-        void MoveHorizontal(float speed)
+        // ------------------------------------------------------------------ IA
+
+        void Update()
         {
-            if (_rb == null) return;
-            _rb.linearVelocity = new Vector2(speed, _rb.linearVelocity.y);
+            if (_pc == null && player != null) _pc = player.GetComponent<PlayerController>();
+            _stateTimer += Time.deltaTime;
+            if (_captureTimer > 0f) _captureTimer -= Time.deltaTime;
+
+            bool sees = CanSeePlayer();
+            if (sees) { _lastSeenPos = player.position; _lastSeenTime = Time.time; }
+
+            switch (_state)
+            {
+                case EnemyState.Patrol:
+                case EnemyState.Return:
+                    if (sees && _captureTimer <= 0f) Enter(EnemyState.Alert);
+                    else if (UsesHoles)
+                    {
+                        _burrowTimer -= Time.deltaTime;
+                        if (_burrowTimer <= 0f) Enter(EnemyState.Diving);
+                    }
+                    break;
+                case EnemyState.Diving:
+                    if (sees && _captureTimer <= 0f) Enter(EnemyState.Alert);
+                    else if (_currentHole != null && Vector2.Distance(_rb.position, _currentHole.EmergePoint) < 0.4f)
+                        _burrowRoutine = StartCoroutine(BurrowRoutine());
+                    else if (_stateTimer > 8f) _burrowRoutine = StartCoroutine(BurrowRoutine());
+                    break;
+                case EnemyState.Underground:
+                case EnemyState.Emerging:
+                    break;
+                case EnemyState.Alert:
+                    if (_stateTimer >= alertTime) Enter(sees ? EnemyState.Chase : EnemyState.Search);
+                    break;
+                case EnemyState.Chase:
+                    _chaseTimer += Time.deltaTime;
+                    bool lost = !sees && Time.time - _lastSeenTime > loseInterestTime;
+                    bool hidden = _pc != null && _pc.IsHidden;
+                    if (hidden || lost || _chaseTimer > chaseDuration || !InTerritory(player.position, 0.5f))
+                        Enter(EnemyState.Search);
+                    else TryCapture();
+                    break;
+                case EnemyState.Search:
+                    if (sees && !(_pc != null && _pc.IsHidden)) Enter(EnemyState.Alert);
+                    else if (_stateTimer > searchTime + 2.5f) Enter(EnemyState.Return);
+                    break;
+                case EnemyState.Recovering:
+                    if (_stateTimer > 1.2f) Enter(UsesHoles ? EnemyState.Diving : EnemyState.Return);
+                    break;
+            }
+
+            UpdateAudio();
+            UpdateAnimation();
         }
 
-        void StopHorizontal()
+        void FixedUpdate()
         {
-            if (_rb == null) return;
-            _rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
+            Vector2 pos = _rb.position;
+            Vector2 target = pos;
+            float speed = 0f;
+
+            switch (_state)
+            {
+                case EnemyState.Patrol:
+                    target = patrolPoints[_patrolIndex];
+                    speed = patrolSpeed;
+                    if (Vector2.Distance(pos, target) < 0.3f)
+                    {
+                        _waitTimer += Time.fixedDeltaTime;
+                        speed = 0f;
+                        if (_waitTimer > 1.1f) { _waitTimer = 0f; _patrolIndex = (_patrolIndex + 1) % patrolPoints.Length; }
+                    }
+                    break;
+                case EnemyState.Chase:
+                    if (player != null) target = ClampToTerritory(player.position);
+                    speed = chaseSpeed;
+                    break;
+                case EnemyState.Search:
+                    target = ClampToTerritory(_lastSeenPos);
+                    speed = patrolSpeed * 1.2f;
+                    if (Vector2.Distance(pos, target) < 0.35f) speed = 0f;
+                    break;
+                case EnemyState.Return:
+                    target = patrolPoints[_patrolIndex];
+                    speed = patrolSpeed * 1.1f;
+                    if (Vector2.Distance(pos, target) < 0.4f) _state = EnemyState.Patrol;
+                    break;
+                case EnemyState.Diving:
+                    if (_currentHole != null) target = _currentHole.EmergePoint;
+                    speed = patrolSpeed * 1.6f;
+                    break;
+            }
+
+            Vector2 delta = target - pos;
+            Vector2 desired = delta.sqrMagnitude > 0.0025f ? delta.normalized * speed : Vector2.zero;
+            _rb.linearVelocity = Vector2.MoveTowards(_rb.linearVelocity, desired, 18f * Time.fixedDeltaTime);
+            if (_rb.linearVelocity.x > 0.05f) _facingRight = true;
+            else if (_rb.linearVelocity.x < -0.05f) _facingRight = false;
         }
 
-        void Face(int dir)
+        void Enter(EnemyState s)
         {
-            if (dir == 0) return;
-            _dir = dir;
-            if (spriteRenderer != null) spriteRenderer.flipX = dir < 0;
-        }
-
-        void FaceTowardsPlayer()
-        {
-            if (player == null) return;
-            Face(player.position.x >= transform.position.x ? 1 : -1);
-        }
-
-        bool GroundAhead(int dir)
-        {
-            Vector2 origin = new Vector2(transform.position.x + dir * edgeCheckDistance, transform.position.y + 0.15f);
-            RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, groundProbeDepth, groundLayer);
-            return hit.collider != null;
+            _state = s;
+            _stateTimer = 0f;
+            if (s == EnemyState.Alert) { AudioManager.Instance?.PlaySnakeAlert(); AudioManager.Instance?.PlayDetect(); }
+            if (s == EnemyState.Chase) { _chaseTimer = 0f; AudioManager.Instance?.PlaySnakeChase(); }
+            if (s == EnemyState.Return) _patrolIndex = NearestPatrolIndex();
         }
 
         bool CanSeePlayer()
         {
-            if (player == null) return false;
+            if (player == null || _pc == null) return false;
+            if (_pc.IsHidden || _pc.IsCaptured || _pc.IsInvulnerable || _pc.IsInCanopy) return false;
+            if (_state == EnemyState.Underground || _state == EnemyState.Emerging) return false;
+            if (!InTerritory(player.position, 1.5f)) return false;
+            float range = _state == EnemyState.Chase ? detectionRange * 1.4f : detectionRange;
+            return Vector2.Distance(transform.position, player.position) <= range;
+        }
 
-            PlayerController pc = player.GetComponent<PlayerController>();
-            if (pc != null && (pc.IsHidden || pc.IsCaptured)) return false;
+        void TryCapture()
+        {
+            if (player == null || _pc == null || _captureTimer > 0f) return;
+            if (Vector2.Distance(transform.position, player.position) > captureDistance) return;
+            if (_pc.IsHopping && _pc.HopOffset > 0.35f) return; // brincando muy alto lo esquiva
+            if (_pc.TryCapture())
+            {
+                AudioManager.Instance?.PlaySnakeCapture();
+                CameraFollow2D.Instance?.Shake(0.25f, 0.3f);
+                _captureTimer = captureCooldown;
+                if (animator != null) animator.Play("Capture", true);
+                Enter(EnemyState.Recovering);
+            }
+        }
 
-            Vector2 eye = visionOrigin != null ? (Vector2)visionOrigin.position : (Vector2)transform.position + Vector2.up;
-            Vector2 target = (Vector2)player.position + Vector2.up * 0.6f;
-            Vector2 to = target - eye;
-            float dist = to.magnitude;
-            if (dist > detectionRange) return false;
-            if (dist < 0.01f) return true;
+        bool InTerritory(Vector2 p, float margin) => Vector2.Distance(p, territoryCenter) <= leashRange + margin;
 
-            Vector2 facing = new Vector2(_dir, 0f);
-            if (Vector2.Angle(facing, to) > fieldOfView * 0.5f) return false;
+        Vector2 ClampToTerritory(Vector2 p)
+        {
+            Vector2 d = p - territoryCenter;
+            return d.magnitude > leashRange ? territoryCenter + d.normalized * leashRange : p;
+        }
 
-            RaycastHit2D hit = Physics2D.Linecast(eye, target, obstacleLayer);
-            return hit.collider == null;
+        int NearestPatrolIndex()
+        {
+            int best = 0; float bd = float.MaxValue;
+            for (int i = 0; i < patrolPoints.Length; i++)
+            {
+                float d = Vector2.Distance(transform.position, patrolPoints[i]);
+                if (d < bd) { bd = d; best = i; }
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------------ madrigueras
+
+        void SetHome(SnakeHole hole)
+        {
+            if (hole == null) return;
+            _currentHole = hole;
+            Vector2 p = hole.EmergePoint;
+            transform.position = p;
+            if (_rb != null) { _rb.position = p; _rb.linearVelocity = Vector2.zero; }
+            territoryCenter = hole.transform.position;
+            float a0 = Random.Range(0f, Mathf.PI * 2f);
+            patrolPoints = new Vector2[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float a = a0 + i * Mathf.PI * 0.5f;
+                patrolPoints[i] = territoryCenter + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.75f) * holePatrolRadius;
+            }
+            _patrolIndex = 0;
+        }
+
+        SnakeHole PickNextHole()
+        {
+            Vector2 pp = player != null ? (Vector2)player.position : Vector2.zero;
+            bool playerUp = _pc != null && _pc.IsInCanopy;
+            float total = 0f;
+            var weights = new float[holes.Length];
+            for (int i = 0; i < holes.Length; i++)
+            {
+                var h = holes[i];
+                if (h == null || h == _currentHole) continue;
+                float d = Vector2.Distance(h.EmergePoint, pp);
+                if (!playerUp && d < minEmergeDistance) continue;
+                // Prefiere salir no muy lejos de Nico: así no se puede memorizar dónde está
+                weights[i] = playerUp ? 1f : 1f / (1f + d / 9f);
+                total += weights[i];
+            }
+            if (total <= 0f)
+            {
+                // Todas quedan cerca de Nico: la más lejana
+                SnakeHole far = null; float best = -1f;
+                foreach (var h in holes)
+                {
+                    if (h == null || h == _currentHole) continue;
+                    float d = Vector2.Distance(h.EmergePoint, pp);
+                    if (d > best) { best = d; far = h; }
+                }
+                return far != null ? far : _currentHole;
+            }
+            float r = Random.value * total;
+            for (int i = 0; i < holes.Length; i++)
+            {
+                r -= weights[i];
+                if (weights[i] > 0f && r <= 0f) return holes[i];
+            }
+            return holes[holes.Length - 1];
+        }
+
+        IEnumerator BurrowRoutine()
+        {
+            _state = EnemyState.Underground;
+            _stateTimer = 0f;
+            _rb.linearVelocity = Vector2.zero;
+            float vol = PlayerVolume();
+            _currentHole?.Puff(5);
+            AudioManager.Instance?.PlaySnakeMove(vol);
+            yield return ScaleVisual(1f, 0.15f, 0.35f);
+            SetVisible(false);
+
+            SnakeHole next = PickNextHole();
+            float under = Random.Range(undergroundMin, undergroundMax);
+            yield return new WaitForSeconds(Mathf.Max(0.2f, under - warnTime));
+
+            if (next != null)
+            {
+                next.Warn(warnTime);
+                float v = player != null ? Mathf.Clamp01(1f - Vector2.Distance(next.EmergePoint, player.position) / 14f) : 0.5f;
+                AudioManager.Instance?.PlaySnakeAmbient(Mathf.Max(0.25f, v));
+            }
+            yield return new WaitForSeconds(warnTime);
+
+            SetHome(next != null ? next : _currentHole);
+            _state = EnemyState.Emerging;
+            SetVisible(true);
+            _currentHole?.Puff(7);
+            AudioManager.Instance?.PlaySnakeMove(PlayerVolume());
+            yield return ScaleVisual(0.15f, 1f, 0.35f);
+
+            _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
+            _burrowRoutine = null;
+            Enter(EnemyState.Patrol);
+        }
+
+        IEnumerator ScaleVisual(float from, float to, float duration)
+        {
+            Transform v = spriteRenderer != null ? spriteRenderer.transform : null;
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.deltaTime;
+                if (v != null) v.localScale = _visualScale * Mathf.Lerp(from, to, t / duration);
+                yield return null;
+            }
+            if (v != null) v.localScale = _visualScale * to;
+        }
+
+        void SetVisible(bool visible)
+        {
+            if (_renderers != null)
+                foreach (var r in _renderers) if (r != null) r.enabled = visible;
+            if (bodyCollider != null) bodyCollider.enabled = visible;
+            if (visible && spriteRenderer != null) spriteRenderer.transform.localScale = _visualScale;
+        }
+
+        float PlayerVolume() => player != null ? Mathf.Clamp01(1f - Vector2.Distance(transform.position, player.position) / 14f) : 0.5f;
+
+        // ------------------------------------------------------------------ audio y animación
+
+        void UpdateAudio()
+        {
+            var am = AudioManager.Instance;
+            if (am == null || player == null) return;
+            if (_state == EnemyState.Underground) { am.SetTension(0f); return; }
+            float dist = Vector2.Distance(transform.position, player.position);
+            float near = Mathf.Clamp01(1f - (dist - 2f) / 10f);
+            float tension = IsChasing ? 1f : near * 0.7f;
+            if (_pc != null && _pc.IsHidden) tension *= 0.5f;
+            am.SetTension(tension);
+
+            float vol = Mathf.Clamp01(1f - dist / 14f);
+            if (_rb.linearVelocity.sqrMagnitude > 0.1f && vol > 0.05f)
+            {
+                _moveSfxTimer -= Time.deltaTime;
+                if (_moveSfxTimer <= 0f) { am.PlaySnakeMove(vol); _moveSfxTimer = IsChasing ? 0.45f : 0.9f; }
+            }
+            _ambientTimer -= Time.deltaTime;
+            if (_ambientTimer <= 0f && vol > 0.1f) { am.PlaySnakeAmbient(vol); _ambientTimer = Random.Range(4f, 7f); }
         }
 
         void UpdateAnimation()
         {
+            if (spriteRenderer != null) spriteRenderer.flipX = !_facingRight;
             if (animator == null) return;
-
             switch (_state)
             {
                 case EnemyState.Alert: animator.Play("Alert"); break;
                 case EnemyState.Chase: animator.Play("Chase"); break;
-                case EnemyState.Search: animator.Play("Alert"); break;
                 case EnemyState.Recovering: animator.Play("Capture"); break;
                 default: animator.Play("Patrol"); break;
             }
+        }
+
+        void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.6f);
+            Vector2 c = territoryCenter == Vector2.zero ? (Vector2)transform.position : territoryCenter;
+            Gizmos.DrawWireSphere(c, leashRange);
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(transform.position, detectionRange);
         }
     }
 }
