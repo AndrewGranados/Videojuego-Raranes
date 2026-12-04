@@ -11,6 +11,10 @@ namespace Raranes
         public string levelName = "El pequeño bosque";
         public string nextName = "El bosque profundo";
         [TextArea] public string[] dialogue;
+        [Tooltip("Título del panel (vacío = \"¡Nivel completado!\")")]
+        public string title = "";
+        [Tooltip("Texto del botón en la última línea cuando ya no hay siguiente nivel (vacío = \"Continuar\")")]
+        public string lastButton = "";
     }
 
     /// <summary>
@@ -26,6 +30,7 @@ namespace Raranes
         public Text speakerText;
         public Image portrait;
         public Text infoText;
+        public Text titleText;
         public string[] dialogue;
         public Sprite nicoPortrait;
         public Sprite raranesPortrait;
@@ -42,6 +47,7 @@ namespace Raranes
 
         int _index;
         bool _finished;
+        string _lastButton = "";
 
         void Start()
         {
@@ -58,6 +64,8 @@ namespace Raranes
                         completedName = e.levelName;
                         nextName = e.nextName;
                         dialogue = e.dialogue;
+                        if (!string.IsNullOrEmpty(e.title) && titleText != null) titleText.text = e.title;
+                        _lastButton = e.lastButton ?? "";
                         break;
                     }
 
@@ -116,7 +124,7 @@ namespace Raranes
             bool last = _index >= dialogue.Length - 1;
             if (nextButtonLabel != null)
                 nextButtonLabel.text = last ? (GameManager.Instance != null && GameManager.Instance.NextLevelAvailable
-                    ? $"Nivel {completedLevel + 1}" : "Continuar") : "Siguiente";
+                    ? $"Nivel {GameManager.Instance.NextLevelNumber}" : (string.IsNullOrEmpty(_lastButton) ? "Continuar" : _lastButton)) : "Siguiente";
         }
 
         void NextDialogue()

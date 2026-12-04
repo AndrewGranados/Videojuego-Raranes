@@ -35,6 +35,20 @@ namespace Raranes.EditorTools
             Write("Assets/Audio/SFX/SnakeCapture.wav", SnakeCaptureSfx(), false);
             Write("Assets/Audio/SFX/SnakeAmbient.wav", SnakeAmbientSfx(), false);
 
+            // Nivel 4: música del territorio de Ssspencer (anochecer) y su capa de tensión,
+            // del mismo largo y tempo para sonar sincronizadas. Solo se crean si no existen,
+            // así una pista compuesta aparte puede reemplazarlas sin que el constructor la pise.
+            if (!File.Exists("Assets/Audio/Music/TerritoryMusic.wav"))
+                Write("Assets/Audio/Music/TerritoryMusic.wav", TerritoryMusic(), true);
+            if (!File.Exists("Assets/Audio/Music/TerritoryTension.wav"))
+                Write("Assets/Audio/Music/TerritoryTension.wav", TerritoryTension(), true);
+
+            // Nivel 5: música de la Gran Manzana (atardecer → noche) y su capa de tensión para el frenesí.
+            if (!File.Exists("Assets/Audio/Music/FinalMusic.wav"))
+                Write("Assets/Audio/Music/FinalMusic.wav", FinalMusic(), true);
+            if (!File.Exists("Assets/Audio/Music/FinalTension.wav"))
+                Write("Assets/Audio/Music/FinalTension.wav", FinalTension(), true);
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("RARANES: audio generado.");
@@ -327,6 +341,162 @@ namespace Raranes.EditorTools
             AddNoise(b, 0f, 2.0f, 0.16f, 915, 0.07f);
             AddSweep(b, 0.2f, 1.5f, 72f, 48f, 0.08f);
             Fade(b, 0.35f);
+            Normalize(b);
+            return b;
+        }
+
+        // ---------------------------------------------------------------- Nivel 4
+
+        const float TerritoryBeat = 60f / 84f;   // 84 pulsos por minuto
+        const int TerritoryBars = 12;            // 12 compases de 4/4 ≈ 34 s
+
+        // Re frigio: el semitono Re–Mib suena a peligro sin dejar de ser un juego para niños.
+        static readonly float[] TerritoryRoots = { 73.42f, 73.42f, 73.42f, 73.42f, 58.27f, 58.27f, 65.41f, 65.41f, 73.42f, 73.42f, 77.78f, 69.30f };
+
+        static float[] TerritoryMusic()
+        {
+            float beat = TerritoryBeat;
+            float[] b = New(TerritoryBars * 4 * beat);
+            for (int bar = 0; bar < TerritoryBars; bar++)
+            {
+                float t0 = bar * 4 * beat;
+                float root = TerritoryRoots[bar];
+                // bordón grave: raíz + quinta
+                AddTone(b, t0, 4 * beat, root, 0.16f, 3, 0.4f, 0.4f);
+                AddTone(b, t0, 4 * beat, root * 1.5f, 0.07f, 2, 0.5f, 0.5f);
+                // ostinato pulsado en corcheas (como pasos con cuidado)
+                float[] steps = { 2f, 3f, 2f, 2.25f, 2f, 3f, 4f, 3f };
+                for (int i = 0; i < 8; i++)
+                    AddTone(b, t0 + i * beat * 0.5f, beat * 0.45f, root * steps[i], i % 2 == 0 ? 0.09f : 0.06f, 4, 0.005f, 0.3f);
+            }
+            // melodía de flauta, espaciada (cada dos compases)
+            float D4 = 293.66f, Eb4 = 311.13f, F4 = 349.23f, G4 = 392f, A4 = 440f, C5 = 523.25f;
+            float[][] phrases =
+            {
+                new[] { A4, G4, F4, Eb4, D4 },
+                new[] { D4, F4, G4, A4, G4 },
+                new[] { C5, A4, G4, F4, Eb4 },
+                new[] { D4, Eb4, D4, A4, D4 },
+                new[] { F4, Eb4, D4, Eb4, D4 },
+                new[] { A4, C5, A4, G4, F4 },
+            };
+            float[] rhythm = { 1f, 0.5f, 0.5f, 1f, 3f };
+            for (int p = 0; p < phrases.Length; p++)
+            {
+                float t = (p * 2 + 0.5f) * 4 * beat;
+                for (int n = 0; n < phrases[p].Length; n++)
+                {
+                    float dur = rhythm[n] * beat;
+                    AddTone(b, t, dur * 0.95f, phrases[p][n], 0.08f, 2, 0.06f, Mathf.Min(0.4f, dur * 0.6f));
+                    t += dur;
+                }
+            }
+            // viento suave
+            AddNoise(b, 0f, b.Length / (float)SR, 0.035f, 4404, 0.02f);
+            Fade(b, 0.02f);
+            Normalize(b);
+            return b;
+        }
+
+        static float[] TerritoryTension()
+        {
+            float beat = TerritoryBeat;
+            float[] b = New(TerritoryBars * 4 * beat);
+            for (int bar = 0; bar < TerritoryBars; bar++)
+            {
+                float t0 = bar * 4 * beat;
+                float root = TerritoryRoots[bar];
+                // latido grave en cada pulso
+                for (int i = 0; i < 4; i++)
+                {
+                    AddTone(b, t0 + i * beat, 0.22f, root, 0.32f, 2, 0.004f, 0.18f);
+                    AddTone(b, t0 + i * beat + beat * 0.28f, 0.16f, root, 0.18f, 2, 0.004f, 0.12f);
+                }
+                // cascabel de víbora: ruido brillante en semicorcheas
+                for (int i = 0; i < 16; i++)
+                    AddNoise(b, t0 + i * beat * 0.25f, 0.05f, i % 4 == 0 ? 0.22f : 0.12f, 900 + bar * 16 + i, 0.85f);
+                // trémolo agudo disonante (semitono)
+                AddTone(b, t0, 4 * beat, root * 8f, 0.035f, 1, 0.3f, 0.3f);
+                AddTone(b, t0, 4 * beat, root * 8f * 1.0595f, 0.03f, 1, 0.3f, 0.3f);
+            }
+            Fade(b, 0.02f);
+            Normalize(b);
+            return b;
+        }
+
+        // ---------------------------------------------------------------- Nivel 5
+
+        const float FinalBeat = 60f / 100f;   // 100 pulsos por minuto: más decidido
+        const int FinalBars = 12;             // ≈ 29 s
+
+        // La menor heroico: La–Fa–Do–Sol, el ascenso de Nico hacia la Gran Manzana.
+        static readonly float[] FinalRoots = { 55f, 55f, 43.65f, 43.65f, 65.41f, 65.41f, 49f, 49f, 55f, 43.65f, 49f, 41.2f };
+
+        static float[] FinalMusic()
+        {
+            float beat = FinalBeat;
+            float[] b = New(FinalBars * 4 * beat);
+            for (int bar = 0; bar < FinalBars; bar++)
+            {
+                float t0 = bar * 4 * beat;
+                float root = FinalRoots[bar];
+                AddTone(b, t0, 4 * beat, root * 2f, 0.15f, 3, 0.3f, 0.4f);
+                AddTone(b, t0, 4 * beat, root * 3f, 0.06f, 2, 0.4f, 0.4f);
+                // arpegio en corcheas (tercera menor/mayor según el acorde)
+                float third = (bar == 4 || bar == 5 || bar == 6 || bar == 7 || bar == 2 || bar == 3 || bar == 9 || bar == 10 || bar == 11) ? 2.5198f : 2.3784f;
+                float[] arp = { 2f, 3f, 4f, third * 2f, 4f, 3f, 4f, 6f };
+                for (int i = 0; i < 8; i++)
+                    AddTone(b, t0 + i * beat * 0.5f, beat * 0.42f, root * arp[i], i % 2 == 0 ? 0.08f : 0.055f, 3, 0.004f, 0.25f);
+            }
+            // melodía ascendente (flauta) cada dos compases
+            float A4 = 440f, B4 = 493.88f, C5 = 523.25f, D5 = 587.33f, E5 = 659.25f, F5 = 698.46f, G5 = 783.99f, A5 = 880f;
+            float[][] phrases =
+            {
+                new[] { A4, C5, E5, D5, C5 },
+                new[] { F5, E5, D5, C5, A4 },
+                new[] { C5, E5, G5, F5, E5 },
+                new[] { D5, B4, D5, G5, D5 },
+                new[] { A4, C5, E5, A5, E5 },
+                new[] { D5, E5, F5, E5, B4 },
+            };
+            float[] rhythm = { 0.5f, 0.5f, 1f, 1f, 5f };
+            for (int p = 0; p < phrases.Length; p++)
+            {
+                float t = p * 2 * 4 * beat;
+                for (int n = 0; n < phrases[p].Length; n++)
+                {
+                    float dur = rhythm[n] * beat;
+                    AddTone(b, t, dur * 0.95f, phrases[p][n], 0.075f, 2, 0.04f, Mathf.Min(0.5f, dur * 0.6f));
+                    t += dur;
+                }
+            }
+            AddNoise(b, 0f, b.Length / (float)SR, 0.03f, 5505, 0.02f);
+            Fade(b, 0.02f);
+            Normalize(b);
+            return b;
+        }
+
+        static float[] FinalTension()
+        {
+            float beat = FinalBeat;
+            float[] b = New(FinalBars * 4 * beat);
+            for (int bar = 0; bar < FinalBars; bar++)
+            {
+                float t0 = bar * 4 * beat;
+                float root = FinalRoots[bar];
+                // tambores de carrera: bombo en cada pulso y redoble en semicorcheas
+                for (int i = 0; i < 4; i++)
+                {
+                    AddTone(b, t0 + i * beat, 0.2f, root, 0.34f, 2, 0.003f, 0.16f);
+                    AddNoise(b, t0 + i * beat + beat * 0.5f, 0.07f, 0.2f, 700 + bar * 8 + i, 0.6f);
+                }
+                for (int i = 0; i < 16; i++)
+                    AddNoise(b, t0 + i * beat * 0.25f, 0.04f, i % 4 == 0 ? 0.2f : 0.1f, 1300 + bar * 16 + i, 0.9f);
+                // cuerdas agitadas: trémolo en la raíz aguda
+                for (int i = 0; i < 16; i++)
+                    AddTone(b, t0 + i * beat * 0.25f, beat * 0.22f, root * 8f, 0.05f, 2, 0.003f, 0.08f);
+            }
+            Fade(b, 0.02f);
             Normalize(b);
             return b;
         }

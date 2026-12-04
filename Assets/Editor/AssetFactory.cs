@@ -143,6 +143,10 @@ namespace Raranes.EditorTools
             am.burrowMusic = Clip("Assets/Audio/Music/BurrowAmbience.wav");
             am.deepForestMusic = Clip("Assets/Audio/Music/DeepForestMusic.wav");
             am.deepTensionMusic = Clip("Assets/Audio/Music/DeepTension.wav");
+            am.territoryMusic = Clip("Assets/Audio/Music/TerritoryMusic.wav");
+            am.territoryTension = Clip("Assets/Audio/Music/TerritoryTension.wav");
+            am.finalMusic = Clip("Assets/Audio/Music/FinalMusic.wav");
+            am.finalTension = Clip("Assets/Audio/Music/FinalTension.wav");
             am.jumpSfx = Clip("Assets/Audio/SFX/Hop.wav");
             am.landSfx = Clip("Assets/Audio/SFX/Land.wav");
             am.appleSfx = Clip("Assets/Audio/SFX/Apple.wav");

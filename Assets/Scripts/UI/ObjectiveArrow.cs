@@ -60,11 +60,20 @@ namespace Raranes
                 foreach (var a in _apples)
                 {
                     if (a == null || !a.gameObject.activeInHierarchy || a.Collected) continue;
-                    if (area != null && !area.Contains(a.transform.position)) continue;
+                    Transform t = a.transform;
+                    string label = "Manzana";
+                    float extra = 0f;
+                    if (area != null && !area.Contains(t.position))
+                    {
+                        // Nivel 4: la manzana está en otra área (la cueva): la flecha va a su entrada
+                        var other = AreaManager.Instance != null ? AreaManager.Instance.AreaAt(t.position) : null;
+                        if (other == null || other == area || other.entranceHint == null) continue;
+                        t = other.entranceHint; label = other.entranceLabel; extra = 6f;
+                    }
                     // Prefiere manzanas del mismo piso (subir o bajar cuesta)
-                    float d = (a.transform.position - player.position).magnitude
-                              + 20f * Mathf.Abs(FloorOf(a.transform.position.y) - FloorOf(player.position.y));
-                    if (d < best) { best = d; target = a.transform; what = "Manzana"; }
+                    float d = (t.position - player.position).magnitude + extra
+                              + 20f * Mathf.Abs(FloorOf(t.position.y) - FloorOf(player.position.y));
+                    if (d < best) { best = d; target = t; what = label; }
                 }
                 if (target == null && area != null && area.dark)
                 {

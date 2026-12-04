@@ -43,6 +43,20 @@ namespace Raranes.EditorTools
                 if (RenderScene("Level01_ElPequenoBosque", "05_Level01_centro", new Vector3(24f, 5f, -10f))) ok++;
                 if (RenderScene("LevelComplete", "06_LevelComplete", null)) ok++;
                 if (RenderScene("GameOver", "07_GameOver", null)) ok++;
+                if (RenderScene("Level02_ElBosqueProfundo", "08_Level02_inicio", null)) ok++;
+                if (RenderScene("Level04_ElTerritorio", "09_Level04_inicio", null)) ok++;
+                if (RenderScene("Level04_ElTerritorio", "10_Level04_grieta_puente_oeste", new Vector3(-12f, -4f, -10f))) ok++;
+                if (RenderScene("Level04_ElTerritorio", "11_Level04_muralla_y_pasos", new Vector3(0f, 7.5f, -10f))) ok++;
+                if (RenderScene("Level04_ElTerritorio", "12_Level04_nido_de_mudas", new Vector3(18f, 3f, -10f))) ok++;
+                if (RenderScene("Level04_ElTerritorio", "13_Level04_guarida_y_arbol_dorado", new Vector3(1.5f, 39.5f, -10f))) ok++;
+                if (RenderScene("Level04_ElTerritorio", "14_Level04_cueva", new Vector3(19.5f, -79.5f, -10f))) ok++;
+                if (RenderScene("Level05_LaGranManzana", "15_Level05_inicio", null)) ok++;
+                if (RenderScene("Level05_LaGranManzana", "16_Level05_agujeros_y_madrigueras", new Vector3(-9f, -2f, -10f))) ok++;
+                if (RenderScene("Level05_LaGranManzana", "17_Level05_ramas_del_arbol_dorado", new Vector3(-4f, 20f, -10f))) ok++;
+                if (RenderScene("Level05_LaGranManzana", "18_Level05_la_gran_manzana", new Vector3(0f, 46f, -10f))) ok++;
+                if (RenderScene("Level05_LaGranManzana", "19_Level05_camino_de_las_zarzas", new Vector3(16f, -3f, -10f))) ok++;
+                if (RenderScene("Level05_LaGranManzana", "20_Level05_huida_hacia_la_madriguera", new Vector3(10f, -14f, -10f))) ok++;
+                if (RenderScene("LevelComplete", "21_LevelComplete_final", null)) ok++;
             }
             catch (Exception e)
             {
@@ -52,8 +66,11 @@ namespace Raranes.EditorTools
             Debug.Log($"RARANES: {ok} capturas renderizadas en {OutDir}.");
         }
 
+        static bool _finalEnding;
+
         static bool RenderScene(string sceneName, string fileName, Vector3? cameraOverride)
         {
+            _finalEnding = fileName.Contains("final");
             string scenePath = RaranesBuilder.ScenePath(sceneName);
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
             {
@@ -152,6 +169,15 @@ namespace Raranes.EditorTools
 
         static void PopulatePreviewText(string sceneName)
         {
+            // HUD de los niveles: el nombre y las manzanas se llenan al jugar; en la captura se ponen aquí
+            Raranes.LevelManager lm = UnityEngine.Object.FindFirstObjectByType<Raranes.LevelManager>();
+            Raranes.UIManager hud = UnityEngine.Object.FindFirstObjectByType<Raranes.UIManager>();
+            if (lm != null && hud != null)
+            {
+                hud.homeName = lm.homeName;
+                hud.SetLevelInfo(lm.levelNumber, lm.levelDisplayName, lm.applesRequired);
+            }
+
             if (sceneName == "Intro")
             {
                 Raranes.IntroSequence intro = UnityEngine.Object.FindFirstObjectByType<Raranes.IntroSequence>();
@@ -166,6 +192,24 @@ namespace Raranes.EditorTools
                         intro.portraitImage.enabled = line.portrait != null;
                     }
                 }
+            }
+            else if (sceneName == "LevelComplete" && _finalEnding)
+            {
+                // Captura del final del juego (Nivel 5)
+                Raranes.LevelCompleteUI ui = UnityEngine.Object.FindFirstObjectByType<Raranes.LevelCompleteUI>();
+                if (ui != null && ui.endings != null)
+                    foreach (var e in ui.endings)
+                        if (e != null && e.level == 5)
+                        {
+                            if (ui.titleText != null && !string.IsNullOrEmpty(e.title)) ui.titleText.text = e.title;
+                            if (ui.infoText != null) ui.infoText.text = "Día 5 superado — Nivel 5: La gran manzana";
+                            if (ui.dialogueText != null) ui.dialogueText.text = e.dialogue[e.dialogue.Length - 1];
+                            if (ui.speakerText != null) ui.speakerText.text = "";
+                            if (ui.portrait != null) ui.portrait.enabled = false;
+                            if (ui.nextButtonLabel != null) ui.nextButtonLabel.text = e.lastButton;
+                            if (ui.levelNodes != null)
+                                foreach (var n in ui.levelNodes) if (n != null) n.color = new Color(0.55f, 0.85f, 0.45f);
+                        }
             }
             else if (sceneName == "LevelComplete")
             {

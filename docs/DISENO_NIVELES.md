@@ -135,18 +135,82 @@ distancias de brinco y genera `Assets/Editor/SceneFactory.Level02.Layout.cs`.
 - **Cierre:** Nico encuentra huellas y mudas de piel de víbora; el camino a las mejores
   manzanas pasa por la guarida.
 
-## Nivel 4 — El territorio de Ssspencer
+## Nivel 4 — El territorio de Ssspencer (implementado)
 
-- **Objetivo:** 8 manzanas.
-- **Nuevo:** Ssspencer patrulla zonas, persigue y **bloquea puentes** temporalmente.
-  El jugador debe observar sus patrones antes de avanzar. Cuevas oscuras.
+*Día 4, anochecer. "Las huellas de Ssspencer aparecen por todo el camino."* Escena
+`Level04_ElTerritorio`. Trazado: `tools/layout_level4.py` → `SceneFactory.Level04.Layout.cs`;
+construcción: `SceneFactory.Level04.cs`; arte nuevo: `TerritoryArt.cs` (tierra, roca, la grieta,
+huellas, mudas de piel, árboles secos, pilares, cueva y el gran árbol dorado); música
+`TerritoryMusic.wav` + capa de tensión `TerritoryTension.wav` (generadas por `SoundFactory`).
+
+```
+  LA GUARIDA (salientes de roca)   🍎 saliente oeste · 🍎 LA CIMA (mirador: el gran árbol dorado)
+       ║ liana oeste                              ║ liana este
+  franja de lianas                 🍎 (entre los dos pasos)
+  ══ MURALLA DE ROCAS ══ paso oeste ═════ paso este ══     ← Ssspencer los bloquea
+  territorio   🍎 rincón oeste · 🍎 nido de mudas · salida de la cueva
+  ≈≈ LA GRIETA ≈≈ puente oeste ≈≈ paso angosto (doble brinco) ≈≈ puente este ≈≈   ← los bloquea
+  campo de huellas   🍎 círculo de piedras (se entra brincando un tronco) · entrada de la cueva
+  MADRIGUERA DE NICO (inicio y meta)
+
+  CUEVA DE LAS MUDAS (oscura, luciérnagas): pasa por DEBAJO de la grieta · 🍎 🍎 · ❤ escondido · 2 pozos
+```
+
+- **Objetivo:** 8 manzanas (6 en el territorio y 2 en la cueva) y volver a la madriguera.
+- **Nuevo — el patrón de Ssspencer:** recorre sus 4 madrigueras **siempre en el mismo orden**
+  (puente oeste → paso oeste → paso este → puente este → …). Al salir de cada una se enrosca
+  ~7 s sobre ese puente o paso y lo **bloquea**. Mientras bloquea solo ve a Nico de cerca
+  (3.2 u) y **sisea** como aviso si se acerca, así que se puede observar desde lejos y cruzar
+  por donde no está. Antes de salir, la madriguera siguiente tiembla y echa polvo.
+  Si ve a Nico, lo persigue (más rápido que en el Nivel 2: 3.4); si lo pierde, vuelve a su paso.
+- **Tres maneras de cruzar la grieta:** esperar a que Ssspencer deje un puente, el paso angosto
+  del centro (doble brinco, si cae pierde una vida) o el atajo oscuro de la cueva.
+- **Reutiliza:** brincar troncos y piedras, doble brinco, lianas entre pisos, esconderse en
+  arbustos, zonas oscuras con luciérnagas (cueva), atajos que forman circuitos, madrigueras.
+- **Flecha guía:** si las manzanas que faltan están en la cueva, señala su entrada ("Cueva").
+- **Luz:** con cada manzana anochece más (de naranja a azul noche).
 - **Cierre:** desde lo alto de la guarida se ve el gran árbol dorado: la Gran Manzana.
+  Diálogo final con Raranes en LevelComplete y gancho al Día 5.
+- **Mientras no exista el Nivel 3:** al terminar el Nivel 2 se continúa al Nivel 4
+  (`GameManager.ResolvedNextLevelScene` salta los niveles que aún no están en el juego).
 
-## Nivel 5 — La gran manzana
+## Nivel 5 — La gran manzana (implementado)
 
-- **Fase 1:** subir combinando todo lo aprendido para llegar a la Gran Manzana.
-- **Fase 2:** al tomarla, Ssspencer entra en frenesí y persigue a Nico **de regreso al
-  refugio** por un camino con poco espacio para escapar.
-- **Final:** "¡Raranes! ¡Lo logré!" / "Sabía que volverías..." Raranes se recupera y
+*Día 5, del atardecer rojo a la noche. El último nivel.* Escena `Level05_LaGranManzana`.
+Trazado: `tools/layout_level5.py` → `SceneFactory.Level05.Layout.cs`; construcción:
+`SceneFactory.Level05.cs`; la huida: `GreatAppleEscape.cs` + modo frenesí de `EnemyAI`;
+arte nuevo en `TerritoryArt.GenerateFinal()` (zarzal, mata de zarza y la Gran Manzana dorada);
+música `FinalMusic.wav` + capa de tensión `FinalTension.wav` (generadas por `SoundFactory`).
+
+```
+  COPAS DORADAS (piso 2)       🍏 LA RAMA DE LA GRAN MANZANA (lo más alto)
+       ║ liana del tronco dorado     copas K · L · M · N (doble brinco entre ellas)
+  RAMAS DEL ÁRBOL DORADO (piso 1)    tronco dorado · ❤ rama del corazón · 2 puentes dorados
+       ║ liana oeste          ║ liana central
+  suelo: 6 madrigueras de Ssspencer · troncos y piedras para brincar · 8 arbustos   │ ZARZAL │
+  ··· fila B de agujeros (pasos angostos) ···                                       │ camino │ ← fase 2
+  ··· fila A de agujeros (pasos angostos) ···                                       │  de las│
+  MADRIGUERA DE NICO (inicio y meta)  ◄──────── zarza que se abre ──────────────────┘ zarzas │
+```
+
+- **Objetivo:** una sola manzana, **la Gran Manzana** (grande, dorada y brillante), y volver
+  a la madriguera.
+- **Fase 1 — subir:** combina todo lo aprendido: dos filas de agujeros con pasos angostos,
+  troncos y piedras para brincar, Ssspencer saliendo de 6 madrigueras al azar (persecución 3.6),
+  arbustos para esconderse, dos lianas al piso 1, puentes dorados, una tercera liana larga
+  (la del tronco dorado) al piso 2 y copas separadas que piden **doble brinco**.
+- **Fase 2 — la huida:** al tomar la Gran Manzana la rama dorada se rompe (diálogo, temblor de
+  cámara, fundido). Nico cae al pie del árbol, al inicio del **camino de las zarzas**, y la zarza
+  que lo cerraba se abre. Ssspencer sale de una madriguera a su espalda **en frenesí**:
+  más rápido que nunca (4.6; Nico corre a 5), no se cansa ni vuelve a su territorio, pasa sobre
+  raíces y agujeros y, cuando no ve a Nico, sigue el camino. El camino es un pasillo de 3 u de
+  ancho con 4 agujeros y 4 raíces atravesadas: cada brinco mal calculado lo acerca.
+  No hay dónde esconderse. La música de tensión suena a todo volumen.
+- **Si Ssspencer atrapa a Nico en la huida:** pierde una vida y reaparece al inicio de la huida
+  (no del nivel), con la Gran Manzana; Ssspencer vuelve a salir de su madriguera.
+- **Luz:** atardecer rojo; al tomar la Gran Manzana ya es de noche.
+- **Final (LevelComplete, título "¡Raranes se salvó!"):** "¡Raranes! ¡Lo logré!" /
+  "Sabía que volverías..." Nico le entrega la Gran Manzana, Raranes recupera sus fuerzas y
   ambos descansan en el refugio. *"Gracias a Nico, Raranes logró sobrevivir y recuperar
-  sus fuerzas. Sin embargo, el bosque todavía guarda muchos secretos..."*
+  sus fuerzas. Sin embargo, el bosque todavía guarda muchos secretos..."* El botón dice
+  **Fin** y vuelve al menú.

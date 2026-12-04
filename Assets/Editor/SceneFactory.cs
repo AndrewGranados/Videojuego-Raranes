@@ -33,6 +33,8 @@ namespace Raranes.EditorTools
             BuildInstructions();
             BuildLevel01();
             BuildLevel02();
+            BuildLevel04();
+            BuildLevel05();
             BuildLevelComplete();
             BuildGameOver();
 
@@ -427,6 +429,8 @@ namespace Raranes.EditorTools
 
             LevelCompleteUI ui = canvas.gameObject.AddComponent<LevelCompleteUI>();
             ui.infoText = info;
+            Transform titleTr = panel.transform.Find("Title");
+            if (titleTr != null) ui.titleText = titleTr.GetComponent<Text>();
             ui.dialogueText = dialogue;
             ui.speakerText = speaker;
             ui.portrait = portrait;
@@ -444,11 +448,38 @@ namespace Raranes.EditorTools
             {
                 new LevelEnding { level = 1, levelName = "El pequeño bosque", nextName = "El bosque profundo", dialogue = Level1Ending },
                 new LevelEnding { level = 2, levelName = "El bosque profundo", nextName = "El pantano", dialogue = Level2Ending },
+                new LevelEnding { level = 4, levelName = "El territorio de Ssspencer", nextName = "La gran manzana", dialogue = Level4Ending },
+                new LevelEnding { level = 5, levelName = "La gran manzana", nextName = "", dialogue = Level5Ending,
+                                  title = "¡Raranes se salvó!", lastButton = "Fin" },
             };
             ui.dialogue = Level1Ending;
 
             SaveScene(scene, "LevelComplete");
         }
+
+        static readonly string[] Level5Ending =
+        {
+            "Nico: ¡Raranes! ¡Lo logré!",
+            "Raranes: Sabía que volverías...",
+            "Nico le entrega la Gran Manzana. Brilla como el oro en la oscuridad de la madriguera.",
+            "Raranes la come despacio... y, poco a poco, recupera todas sus fuerzas.",
+            "Raranes: Nico... gracias. Ya no me duele nada.",
+            "Nico: Entonces esta noche nadie sale. Ahora sí, a descansar.",
+            "Los dos se acurrucan en el refugio. Afuera, Ssspencer se aleja entre las zarzas.",
+            "Gracias a Nico, Raranes logró sobrevivir y recuperar sus fuerzas. Sin embargo, el bosque todavía guarda muchos secretos..."
+        };
+
+        static readonly string[] Level4Ending =
+        {
+            "Nico: ¡Raranes! ¡Ocho manzanas... del territorio de Ssspencer!",
+            "Raranes: ¿Entraste a su territorio? Nico... eres muy valiente. Y un poquito loco.",
+            "Raranes come despacio. Por primera vez en muchos días, se pone de pie.",
+            "Nico: Desde lo alto de su guarida vi un árbol enorme que brilla como el oro. ¡La Gran Manzana!",
+            "Raranes: La Gran Manzana... Dicen que una sola de sus manzanas devuelve todas las fuerzas.",
+            "Raranes: Pero crece al final del territorio. Ssspencer jamás te dejará llegar tan fácil.",
+            "Nico: Ya sé cómo se mueve: lo estuve observando todo el día. Mañana iré por ella.",
+            "Esa noche Nico casi no duerme. Mañana empieza el Día 5: la Gran Manzana."
+        };
 
         static readonly string[] Level2Ending =
         {

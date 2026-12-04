@@ -1,6 +1,45 @@
 # Estado del proyecto — Raranes: El último bocado
 
-Última actualización: 2026-11-30
+Última actualización: 2026-12-03
+
+## Actualización 2026-12-03 (2) — Nivel 5: La gran manzana
+
+- **Niveles jugables:** 1, 2, 4 y **5 (La gran manzana, el último)**. Solo falta el Nivel 3
+  (El pantano); mientras no exista, del Nivel 2 se continúa al 4. Del 4 se continúa al 5 y,
+  tras el final del 5, el juego vuelve al menú.
+- **Nivel 5:** fase 1, subir al árbol dorado combinando todas las mecánicas (agujeros,
+  brincos, madrigueras, arbustos, lianas, doble brinco) hasta la Gran Manzana; fase 2, la rama
+  se rompe, la zarza se abre y Ssspencer en **frenesí** persigue a Nico por el estrecho camino
+  de las zarzas hasta la madriguera. Final con el diálogo y el texto de cierre de la propuesta
+  (detalle en [`DISENO_NIVELES.md`](DISENO_NIVELES.md)).
+- **Código nuevo:** `GreatAppleEscape.cs` (guion de la huida), estado `Frenzy` en `EnemyAI`
+  (persigue viendo a Nico, si no sigue `frenzyPath`; ignora obstáculos bajos), `title` y
+  `lastButton` en los finales de `LevelCompleteUI`, `singleAppleName` en `UIManager`
+  ("consigue la Gran Manzana").
+- **Validación:** 93/93 comprobaciones (5 nuevas del Nivel 5, incluida una búsqueda de
+  caminos que confirma que la huida está cerrada en la fase 1 y abierta hasta la madriguera
+  en la fase 2). **PlayMode:** 11/11 pruebas.
+- **Capturas:** `docs/capturas/15_*`–`20_*` (Nivel 5) y `21_LevelComplete_final.png`.
+- **Pendiente de prueba manual:** si la huida es justa (frenesí 4.6 contra 5 de Nico, 1.2 s
+  de ventaja), la dificultad de las copas doradas y la mezcla de la música final.
+
+## Actualización 2026-12-03 — Nivel 4: El territorio de Ssspencer
+
+- **Niveles jugables:** 1 (El pequeño bosque), 2 (El bosque profundo) y **4 (El territorio
+  de Ssspencer)**. El Nivel 3 (El pantano) y el Nivel 5 (La gran manzana) están pendientes.
+  Mientras el 3 no exista, al terminar el Nivel 2 se continúa al 4; al terminar el 4 se
+  vuelve al menú hasta que exista el 5.
+- **Nivel 4:** 8 manzanas (2 en una cueva oscura), la grieta con dos puentes de piedra y un
+  paso angosto de doble brinco, una muralla de rocas con dos pasos estrechos, la guarida de
+  rocas con lianas y el mirador desde donde se ve el gran árbol dorado. Ssspencer recorre sus
+  madrigueras siempre en el mismo orden y bloquea puentes y pasos (detalle en
+  [`DISENO_NIVELES.md`](DISENO_NIVELES.md)).
+- **Validación:** 85/85 comprobaciones (5 nuevas del Nivel 4). **PlayMode:** 10/10 pruebas.
+- **Capturas:** `docs/capturas/08_*` (Nivel 2) y `09_*`–`14_*` (Nivel 4).
+- **Pendiente de prueba manual:** cuánto tarda el ciclo de Ssspencer en sentirse justo (7 s
+  por paso), la dificultad del paso angosto de la grieta y la mezcla de la música nueva.
+
+*(El resto de este documento describe el estado del 2026-11-30, antes de la vista superior.)*
 
 ## Resumen
 

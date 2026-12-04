@@ -40,6 +40,8 @@ namespace Raranes.EditorTools
             CheckMainMenuUI(checks);
             CheckLevelScene(checks);
             CheckLevel2Scene(checks);
+            CheckLevel4Scene(checks);
+            CheckLevel5Scene(checks);
             CheckLevelVisuals(checks);
             CheckJumpPhysics(checks);
             CheckGameManagerFlow(checks);
@@ -187,6 +189,10 @@ namespace Raranes.EditorTools
                 "Assets/Audio/Music/BurrowAmbience.wav",
                 "Assets/Audio/Music/DeepForestMusic.wav",
                 "Assets/Audio/Music/DeepTension.wav",
+                "Assets/Audio/Music/TerritoryMusic.wav",
+                "Assets/Audio/Music/TerritoryTension.wav",
+                "Assets/Audio/Music/FinalMusic.wav",
+                "Assets/Audio/Music/FinalTension.wav",
                 "Assets/Audio/SFX/Hop.wav",
                 "Assets/Audio/SFX/Heart.wav",
                 "Assets/Audio/SFX/Fall.wav",
@@ -351,6 +357,189 @@ namespace Raranes.EditorTools
             bool arrowOk = arrow != null && arrow.floorSplitsY != null && arrow.floorSplitsY.Length == 2 &&
                            arrow.links != null && arrow.links.Length == 3 && arrow.refuge != null;
             Add(checks, "Flecha guía por pisos (suelo / ramas bajas / ramas altas)", arrowOk, arrowOk ? "OK" : "Sin configurar");
+        }
+
+        static void CheckLevel4Scene(List<Check> checks)
+        {
+            string path = RaranesBuilder.ScenePath("Level04_ElTerritorio");
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+            {
+                Add(checks, "Contenido del nivel 4", false, "La escena no existe");
+                return;
+            }
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+            int players = Count<PlayerController>(), enemies = Count<EnemyAI>(), apples = Count<AppleCollectible>();
+            int pits = Count<PitHole>(), holes = Count<SnakeHole>(), climbs = Count<ClimbZone>();
+            int decks = Count<CanopyDeck>(), hearts = Count<HeartPickup>(), hides = Count<HideSpot>();
+            int shelters = Count<ShelterZone>(), levels = Count<LevelManager>(), portals = Count<Portal>();
+            int areas = Count<LevelArea>(), flies = Count<Firefly>();
+            bool ok = players == 1 && enemies == 1 && apples == 8 && pits >= 6 && holes == 4 && climbs == 2 &&
+                      decks >= 10 && hearts == 1 && hides >= 8 && shelters == 1 && levels == 1 && portals == 4 && areas == 2;
+            Add(checks, "Contenido del nivel 4", ok,
+                $"manzanas {apples}, grieta y pozos {pits}, madrigueras {holes}, lianas {climbs}, salientes {decks}, " +
+                $"corazones {hearts}, escondites {hides}, portales de la cueva {portals}, áreas {areas}, luciérnagas {flies}");
+
+            LevelManager lm = UnityEngine.Object.FindFirstObjectByType<LevelManager>();
+            ShelterZone zone = UnityEngine.Object.FindFirstObjectByType<ShelterZone>();
+            bool wired = lm != null && lm.levelNumber == 4 && lm.applesRequired == 8 && lm.enableDoubleJump &&
+                         lm.player != null && lm.enemy != null && lm.ui != null && zone != null && zone.level == lm &&
+                         lm.nextLevelScene == "Level05_LaGranManzana";
+            Add(checks, "Conexiones del nivel 4 (8 manzanas, doble brinco, madriguera, sigue el nivel 5)", wired, wired ? "OK" : "Referencias sin asignar");
+
+            EnemyAI ai = UnityEngine.Object.FindFirstObjectByType<EnemyAI>();
+            bool snakeOk = ai != null && ai.sequentialHoles && ai.holes != null && ai.holes.Length == 4 &&
+                           ai.blockSpots != null && ai.blockSpots.Length == ai.holes.Length && ai.blockTime > 3f &&
+                           ai.chaseSpeed > 3.1f && ai.blockDetectionRange < ai.detectionRange;
+            string spots = "";
+            if (ai != null && ai.blockSpots != null)
+                for (int i = 0; i < ai.blockSpots.Length; i++)
+                {
+                    float d = ai.holes != null && i < ai.holes.Length && ai.holes[i] != null
+                        ? Vector2.Distance(ai.holes[i].transform.position, ai.blockSpots[i]) : 99f;
+                    snakeOk &= d <= ai.leashRange;
+                    spots += $"{d:F1} ";
+                }
+            Add(checks, "Ssspencer: ciclo fijo de madrigueras y bloquea puentes/pasos (patrón observable)", snakeOk,
+                ai != null ? $"madrigueras {ai.holes?.Length ?? 0}, bloqueo {ai.blockTime}s, persecución {ai.chaseSpeed}, distancia madriguera→paso: {spots}" : "Sin Ssspencer");
+
+            // Los lugares bloqueados son de verdad pasos obligados: sobre un puente de piedra o en un hueco de la muralla
+            Physics2D.SyncTransforms();
+            bool chokeOk = ai != null && ai.blockSpots != null;
+            if (chokeOk)
+                foreach (var s in ai.blockSpots)
+                {
+                    bool onPit = false, onWall = false;
+                    foreach (var pit in UnityEngine.Object.FindObjectsByType<PitHole>(FindObjectsSortMode.None))
+                        if (pit.GetComponent<Collider2D>().OverlapPoint(s)) onPit = true;
+                    foreach (var col in Physics2D.OverlapPointAll(s))
+                        if (!col.isTrigger) onWall = true;
+                    chokeOk &= !onPit && !onWall;
+                }
+            Add(checks, "Los pasos que bloquea Ssspencer son transitables (no caen en la grieta ni en la muralla)", chokeOk, chokeOk ? "OK" : "Un lugar de bloqueo está mal puesto");
+
+            ObjectiveArrow arrow = UnityEngine.Object.FindFirstObjectByType<ObjectiveArrow>();
+            LevelArea caveArea = null;
+            foreach (var a in UnityEngine.Object.FindObjectsByType<LevelArea>(FindObjectsSortMode.None)) if (a.dark) caveArea = a;
+            bool arrowOk = arrow != null && arrow.floorSplitsY != null && arrow.floorSplitsY.Length == 1 &&
+                           arrow.links != null && arrow.links.Length == 2 && arrow.refuge != null &&
+                           caveArea != null && caveArea.entranceHint != null && caveArea.exitHint != null;
+            Add(checks, "Flecha guía: pisos, lianas y entrada de la cueva oscura", arrowOk, arrowOk ? "OK" : "Sin configurar");
+        }
+
+        static void CheckLevel5Scene(List<Check> checks)
+        {
+            string path = RaranesBuilder.ScenePath("Level05_LaGranManzana");
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+            {
+                Add(checks, "Contenido del nivel 5", false, "La escena no existe");
+                return;
+            }
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+            int players = Count<PlayerController>(), enemies = Count<EnemyAI>(), apples = Count<AppleCollectible>();
+            int pits = Count<PitHole>(), holes = Count<SnakeHole>(), climbs = Count<ClimbZone>();
+            int decks = Count<CanopyDeck>(), hearts = Count<HeartPickup>(), hides = Count<HideSpot>();
+            int shelters = Count<ShelterZone>(), levels = Count<LevelManager>(), lows = Count<LowObstacle>();
+            bool ok = players == 1 && enemies == 1 && apples == 1 && pits >= 10 && holes == 7 && climbs == 3 &&
+                      decks >= 12 && hearts == 1 && hides >= 8 && shelters == 1 && levels == 1 && lows >= 10;
+            Add(checks, "Contenido del nivel 5", ok,
+                $"manzanas {apples} (la Gran Manzana), agujeros {pits}, madrigueras {holes}, lianas {climbs}, ramas {decks}, " +
+                $"obstáculos para brincar {lows}, corazones {hearts}, escondites {hides}");
+
+            LevelManager lm = UnityEngine.Object.FindFirstObjectByType<LevelManager>();
+            ShelterZone zone = UnityEngine.Object.FindFirstObjectByType<ShelterZone>();
+            GreatAppleEscape esc = UnityEngine.Object.FindFirstObjectByType<GreatAppleEscape>();
+            EnemyAI ai = UnityEngine.Object.FindFirstObjectByType<EnemyAI>();
+            bool wired = lm != null && lm.levelNumber == 5 && lm.applesRequired == 1 && lm.enableDoubleJump &&
+                         string.IsNullOrEmpty(lm.nextLevelScene) && lm.player != null && lm.enemy != null && lm.ui != null &&
+                         zone != null && zone.level == lm && esc != null && esc.player != null && esc.enemy == ai &&
+                         esc.level == lm && esc.escapeStart != null && esc.frenzyHole != null && esc.gate != null && esc.gate.activeSelf;
+            Add(checks, "Conexiones del nivel 5 (1 Gran Manzana, último nivel, huida preparada)", wired, wired ? "OK" : "Referencias sin asignar");
+
+            bool frenzyOk = ai != null && ai.frenzyPath != null && ai.frenzyPath.Length >= 4 && ai.frenzySpeed > ai.chaseSpeed &&
+                            ai.frenzyDelay > 0.5f && ai.holes != null && ai.holes.Length == 6 &&
+                            esc != null && esc.frenzyHole != null && System.Array.IndexOf(ai.holes, esc.frenzyHole) < 0;
+            float len = 0f;
+            if (ai != null && ai.frenzyPath != null)
+                for (int i = 1; i < ai.frenzyPath.Length; i++) len += Vector2.Distance(ai.frenzyPath[i - 1], ai.frenzyPath[i]);
+            Add(checks, "Ssspencer: fase 1 con madrigueras al azar y frenesí preparado para la huida", frenzyOk,
+                ai != null ? $"madrigueras {ai.holes?.Length ?? 0}, persecución {ai.chaseSpeed}, frenesí {ai.frenzySpeed} (Nico corre a 5), camino {len:F0} u" : "Sin Ssspencer");
+
+            // Recorrido real por el suelo (rejilla de 0.5 u; los agujeros y obstáculos bajos se brincan)
+            foreach (var tc in UnityEngine.Object.FindObjectsByType<UnityEngine.Tilemaps.TilemapCollider2D>(FindObjectsSortMode.None))
+                tc.ProcessTilemapChanges();
+            Physics2D.SyncTransforms();
+            Vector2 spawn = lm != null && lm.spawnPoint != null ? (Vector2)lm.spawnPoint.position : Vector2.zero;
+            Vector2 escape = esc != null && esc.escapeStart != null ? (Vector2)esc.escapeStart.position : Vector2.zero;
+            bool sealedOk = esc != null && !L5Reachable(spawn, escape);
+            bool openOk = false;
+            if (esc != null && esc.gate != null)
+            {
+                esc.gate.SetActive(false);
+                Physics2D.SyncTransforms();
+                openOk = L5Reachable(escape, spawn);
+                esc.gate.SetActive(true);
+                Physics2D.SyncTransforms();
+            }
+            Add(checks, "Camino de las zarzas: cerrado en la fase 1 y abierto hasta la madriguera en la huida", sealedOk && openOk,
+                $"desde el inicio se llega a la huida: {(!sealedOk ? "sí (mal)" : "no")}; con la zarza abierta, de la huida a la madriguera: {(openOk ? "sí" : "no (mal)")}");
+
+            // (el último punto es la madriguera misma: ahí ya lo persigue viéndolo directo)
+            bool pathClear = ai != null && ai.frenzyPath != null;
+            string bad = "";
+            if (pathClear && esc != null && esc.gate != null)
+            {
+                esc.gate.SetActive(false);
+                Physics2D.SyncTransforms();
+                for (int i = 0; i < ai.frenzyPath.Length - 1; i++)
+                    if (!L5Free(ai.frenzyPath[i])) { pathClear = false; bad += $"{i} {ai.frenzyPath[i]} "; }
+                esc.gate.SetActive(true);
+                Physics2D.SyncTransforms();
+            }
+            Add(checks, "El camino del frenesí pasa por el corredor (ningún punto dentro del zarzal)", pathClear, pathClear ? "OK" : "Puntos que chocan: " + bad);
+
+            ObjectiveArrow arrow = UnityEngine.Object.FindFirstObjectByType<ObjectiveArrow>();
+            bool arrowOk = arrow != null && arrow.floorSplitsY != null && arrow.floorSplitsY.Length == 2 &&
+                           arrow.links != null && arrow.links.Length == 3 && arrow.refuge != null;
+            Add(checks, "Flecha guía: dos pisos y tres lianas hasta la Gran Manzana", arrowOk, arrowOk ? "OK" : "Sin configurar");
+        }
+
+        static bool L5Free(Vector2 p)
+        {
+            foreach (var col in Physics2D.OverlapCircleAll(p, 0.28f))
+            {
+                if (col.isTrigger || col.GetComponent<LowObstacle>() != null) continue;
+                if (col.GetComponentInParent<PlayerController>() != null || col.GetComponentInParent<EnemyAI>() != null) continue;
+                return false;
+            }
+            return true;
+        }
+
+        static bool L5Reachable(Vector2 from, Vector2 to)
+        {
+            const float step = 0.5f;
+            Vector2 min = new Vector2(-26f, -24f);
+            int w = 104, h = 74; // hasta y = 13 (borde de las ramas)
+            var seen = new bool[w, h];
+            var q = new Queue<Vector2Int>();
+            Vector2Int Cell(Vector2 p) => new Vector2Int(Mathf.Clamp(Mathf.RoundToInt((p.x - min.x) / step), 0, w - 1), Mathf.Clamp(Mathf.RoundToInt((p.y - min.y) / step), 0, h - 1));
+            Vector2Int s = Cell(from), t = Cell(to);
+            q.Enqueue(s); seen[s.x, s.y] = true;
+            var dirs = new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+            while (q.Count > 0)
+            {
+                var c = q.Dequeue();
+                if ((c - t).sqrMagnitude <= 2) return true;
+                foreach (var d in dirs)
+                {
+                    var n = c + d;
+                    if (n.x < 0 || n.y < 0 || n.x >= w || n.y >= h || seen[n.x, n.y]) continue;
+                    seen[n.x, n.y] = true;
+                    if (L5Free(min + (Vector2)n * step)) q.Enqueue(n);
+                }
+            }
+            return false;
         }
 
         static int Count<T>() where T : UnityEngine.Object

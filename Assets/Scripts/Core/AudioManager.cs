@@ -23,6 +23,11 @@ namespace Raranes
         [Tooltip("Nivel 2: música del bosque profundo y su capa de tensión (mismo tempo y duración)")]
         public AudioClip deepForestMusic;
         public AudioClip deepTensionMusic;
+        [Tooltip("Nivel 4: música del territorio de Ssspencer y su capa de tensión (mismo tempo y duración)")]
+        public AudioClip territoryMusic;
+        public AudioClip territoryTension;
+        [Tooltip("Nivel 5 — La gran manzana")] public AudioClip finalMusic;
+        public AudioClip finalTension;
 
         [Header("Efectos")]
         public AudioClip jumpSfx;
@@ -132,7 +137,10 @@ namespace Raranes
             next.Play();
 
             // La capa de tensión acompaña a la música de cada bosque, sincronizada.
-            AudioClip layer = clip == forestMusic ? tensionMusic : clip == deepForestMusic ? deepTensionMusic : null;
+            AudioClip layer = clip == forestMusic ? tensionMusic
+                : clip == deepForestMusic ? deepTensionMusic
+                : clip != null && clip == territoryMusic ? territoryTension
+                : clip != null && clip == finalMusic ? finalTension : null;
             if (layer != null)
             {
                 _tension.clip = layer;

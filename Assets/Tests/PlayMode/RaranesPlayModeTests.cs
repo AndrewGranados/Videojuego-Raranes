@@ -23,6 +23,8 @@ namespace Raranes.Tests
             "Instructions",
             "Level01_ElPequenoBosque",
             "Level02_ElBosqueProfundo",
+            "Level04_ElTerritorio",
+            "Level05_LaGranManzana",
             "LevelComplete",
             "GameOver"
         };
@@ -86,7 +88,7 @@ namespace Raranes.Tests
             Assert.IsNotNull(player, "No existe el jugador con tag Player.");
             Assert.IsNotNull(player.GetComponent<Rigidbody2D>(), "Nico no tiene Rigidbody2D.");
             Assert.IsNotNull(player.GetComponent<Collider2D>(), "Nico no tiene Collider2D.");
-            Assert.IsNotNull(player.GetComponent<SpriteRenderer>(), "Nico no tiene SpriteRenderer.");
+            Assert.IsNotNull(player.GetComponentInChildren<SpriteRenderer>(), "Nico no tiene SpriteRenderer (en su objeto Visual).");
 
             GameObject enemy = GameObject.Find("Ssspencer");
             Assert.IsNotNull(enemy, "No existe Ssspencer.");
@@ -249,6 +251,131 @@ namespace Raranes.Tests
             yield return WaitForScene("Level02_ElBosqueProfundo", 6f);
             Assert.AreEqual("Level02_ElBosqueProfundo", SceneManager.GetActiveScene().name);
             Assert.AreEqual(3, GetInt(FindGameManager(), "Lives"));
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator Nivel4_Ocho_Manzanas_Y_Ssspencer_Sigue_Su_Ciclo()
+        {
+            yield return Load("Level04_ElTerritorio");
+
+            Component gm = FindGameManager();
+            Assert.IsNotNull(gm, "No existe GameManager.");
+            Assert.AreEqual(3, GetInt(gm, "Lives"), "El Día 4 empieza con 3 vidas.");
+            Assert.AreEqual(4, GetInt(gm, "LevelNumber"));
+
+            GameObject apples = GameObject.Find("Apples");
+            Assert.IsNotNull(apples, "No existe el grupo de manzanas.");
+            Assert.AreEqual(8, apples.transform.childCount, "El nivel 4 tiene 8 manzanas.");
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            Component pc = player.GetComponent("PlayerController");
+            Assert.IsTrue((bool)pc.GetType().GetField("allowDoubleJump").GetValue(pc), "En el nivel 4 Nico tiene doble brinco.");
+
+            // Ssspencer recorre sus madrigueras SIEMPRE en el mismo orden: 0 → 1 → 2
+            GameObject snake = GameObject.Find("Ssspencer");
+            Assert.IsNotNull(snake, "No existe Ssspencer.");
+            Component ai = snake.GetComponent("EnemyAI");
+            Type aiType = ai.GetType();
+            aiType.GetField("blockTime").SetValue(ai, 0.4f); // acelera la prueba
+            PropertyInfo holeIndex = aiType.GetProperty("CurrentHoleIndex");
+            PropertyInfo blocking = aiType.GetProperty("IsBlocking");
+            Assert.AreEqual(0, (int)holeIndex.GetValue(ai), "Ssspencer empieza en la madriguera del puente oeste.");
+            Assert.IsTrue((bool)blocking.GetValue(ai), "Al empezar, Ssspencer va a bloquear el puente oeste.");
+
+            var order = new System.Collections.Generic.List<int> { 0 };
+            float t = 0f;
+            while (order.Count < 3 && t < 30f)
+            {
+                int h = (int)holeIndex.GetValue(ai);
+                if (h != order[order.Count - 1]) order.Add(h);
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, order, "Ssspencer debe seguir el ciclo puente oeste → paso oeste → paso este.");
+
+            // La cueva de las mudas es un área oscura a la que se llega por un portal
+            Type amType = Type.GetType("Raranes.AreaManager, Assembly-CSharp");
+            Component am = (Component)Object.FindFirstObjectByType(amType);
+            Type areaType = Type.GetType("Raranes.LevelArea, Assembly-CSharp");
+            Component cave = null;
+            foreach (Object a in Object.FindObjectsByType(areaType, FindObjectsSortMode.None))
+                if ((bool)areaType.GetField("dark").GetValue(a)) cave = (Component)a;
+            Assert.IsNotNull(cave, "No existe la cueva oscura.");
+            amType.GetMethod("TravelTo").Invoke(am, new object[] { cave, new Vector3(0.5f, -80.6f, 0f) });
+            yield return new WaitForSecondsRealtime(1.5f);
+            Component current = (Component)amType.GetProperty("Current").GetValue(am);
+            Assert.AreEqual(cave, current, "Nico debe estar dentro de la cueva.");
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator Nivel2_Continua_Al_Siguiente_Nivel_Que_Exista()
+        {
+            yield return Load("Level02_ElBosqueProfundo");
+            Component gm = FindGameManager();
+            Assert.IsNotNull(gm);
+            string next = (string)gm.GetType().GetProperty("ResolvedNextLevelScene").GetValue(gm);
+            bool has3 = Application.CanStreamedLevelBeLoaded("Level03_ElPantano");
+            Assert.AreEqual(has3 ? "Level03_ElPantano" : "Level04_ElTerritorio", next,
+                "Si el Nivel 3 aún no existe, del Nivel 2 se continúa al Nivel 4.");
+
+            yield return Load("Level04_ElTerritorio");
+            gm = FindGameManager();
+            bool has5 = Application.CanStreamedLevelBeLoaded("Level05_LaGranManzana");
+            Assert.AreEqual(has5, (bool)gm.GetType().GetProperty("NextLevelAvailable").GetValue(gm));
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator Nivel5_La_Gran_Manzana_Desata_El_Frenesi()
+        {
+            yield return Load("Level05_LaGranManzana");
+
+            Component gm = FindGameManager();
+            Assert.IsNotNull(gm, "No existe GameManager.");
+            Assert.AreEqual(5, GetInt(gm, "LevelNumber"));
+            Assert.IsFalse((bool)gm.GetType().GetProperty("NextLevelAvailable").GetValue(gm),
+                "El nivel 5 es el último: después del final se vuelve al menú.");
+
+            GameObject apples = GameObject.Find("Apples");
+            Assert.IsNotNull(apples, "No existe el grupo de manzanas.");
+            Assert.AreEqual(1, apples.transform.childCount, "El nivel 5 solo tiene la Gran Manzana.");
+
+            GameObject snake = GameObject.Find("Ssspencer");
+            Component ai = snake.GetComponent("EnemyAI");
+            PropertyInfo inFrenzy = ai.GetType().GetProperty("InFrenzy");
+            Assert.IsFalse((bool)inFrenzy.GetValue(ai), "En la fase 1 Ssspencer todavía no está en frenesí.");
+
+            Type escType = Type.GetType("Raranes.GreatAppleEscape, Assembly-CSharp");
+            Component esc = (Component)Object.FindFirstObjectByType(escType);
+            Assert.IsNotNull(esc, "Falta el guion de la huida.");
+            GameObject gate = (GameObject)escType.GetField("gate").GetValue(esc);
+            Transform escapeStart = (Transform)escType.GetField("escapeStart").GetValue(esc);
+            Assert.IsTrue(gate.activeSelf, "En la fase 1 la zarza cierra el camino.");
+
+            // Nico toma la Gran Manzana
+            bool got = (bool)gm.GetType().GetMethod("CollectApple").Invoke(gm, null);
+            if (!got) escType.GetMethod("BeginEscape").Invoke(esc, null);
+            float t = 0f;
+            while (!(bool)inFrenzy.GetValue(ai) && t < 8f) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)inFrenzy.GetValue(ai), "Al tomar la Gran Manzana, Ssspencer entra en frenesí.");
+            Assert.IsFalse(gate.activeSelf, "La zarza se abre para la huida.");
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            Assert.Less(Vector2.Distance(player.transform.position, escapeStart.position), 1.5f,
+                "Nico cae al pie del árbol, al inicio del camino de las zarzas.");
+            Component lm = (Component)Object.FindFirstObjectByType(Type.GetType("Raranes.LevelManager, Assembly-CSharp"));
+            Assert.AreEqual(escapeStart, lm.GetType().GetField("spawnPoint").GetValue(lm),
+                "Si Ssspencer lo atrapa, Nico reaparece al inicio de la huida.");
+
+            // En frenesí Ssspencer sale tras Nico (después de un respiro de 1.2 s; aún no lo alcanza)
+            Vector3 before = snake.transform.position;
+            yield return new WaitForSecondsRealtime(1.7f);
+            Assert.Greater(Vector3.Distance(before, snake.transform.position), 0.5f, "Ssspencer debe perseguir a Nico.");
 
             LogAssert.NoUnexpectedReceived();
         }
