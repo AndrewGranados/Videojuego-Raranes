@@ -2,6 +2,23 @@
 
 Última actualización: 2026-12-04
 
+## Actualización 2026-12-04 (2) — Nivel 3: El pantano
+
+- **Los 5 niveles son jugables**, en orden: 1 → 2 → 3 → 4 → 5. En el selector, el Día 3 ya
+  se puede elegir; en los créditos dice "Los 5 niveles jugables".
+- **Nivel 3:** 6 manzanas (una en el sauce hundido, zona oscura), agua que no se puede nadar,
+  nenúfares que se hunden, lodo que hace lento a Nico, plantas carnívoras con ciclo visible
+  y Ssspencer acechando desde el agua y el lodo. Atardecer violeta con niebla y luciérnagas.
+  Cierre: huellas y mudas de Ssspencer → gancho al Día 4 (detalle en
+  [`DISENO_NIVELES.md`](DISENO_NIVELES.md)).
+- **Código nuevo:** `WaterZone`, `SinkingPad`, `MudZone`, `BitingPlant`; en `PlayerController`,
+  `SpeedMultiplier` (lodo) y `Knockback` (mordida); `SwampArt.cs`; `SwampMusic`/`SwampTension`.
+- **Validación:** 101/101 (contenido y conexiones del Nivel 3, manzanas/inicio/plantas en suelo
+  firme, cada banda de agua se puede cruzar, flecha guía y zona oscura). **PlayMode:** 13/13.
+- **Capturas:** `docs/capturas/23_*`–`28_*`.
+- **Pendiente de prueba manual:** la dificultad de los cruces con doble brinco, el ritmo de las
+  plantas del pasillo y si el lodo junto a las madrigueras se siente justo.
+
 ## Actualización 2026-12-04 — Selector de niveles
 
 - El menú principal tiene **Elegir nivel**: un panel con los 5 días. Cada uno abre su nivel

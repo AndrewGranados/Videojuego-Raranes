@@ -26,6 +26,8 @@ namespace Raranes
         [Tooltip("Nivel 4: música del territorio de Ssspencer y su capa de tensión (mismo tempo y duración)")]
         public AudioClip territoryMusic;
         public AudioClip territoryTension;
+        [Tooltip("Nivel 3 — El pantano")] public AudioClip swampMusic;
+        public AudioClip swampTension;
         [Tooltip("Nivel 5 — La gran manzana")] public AudioClip finalMusic;
         public AudioClip finalTension;
 
@@ -140,7 +142,8 @@ namespace Raranes
             AudioClip layer = clip == forestMusic ? tensionMusic
                 : clip == deepForestMusic ? deepTensionMusic
                 : clip != null && clip == territoryMusic ? territoryTension
-                : clip != null && clip == finalMusic ? finalTension : null;
+                : clip != null && clip == finalMusic ? finalTension
+                : clip != null && clip == swampMusic ? swampTension : null;
             if (layer != null)
             {
                 _tension.clip = layer;

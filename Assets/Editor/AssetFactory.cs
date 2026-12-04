@@ -145,6 +145,8 @@ namespace Raranes.EditorTools
             am.deepTensionMusic = Clip("Assets/Audio/Music/DeepTension.wav");
             am.territoryMusic = Clip("Assets/Audio/Music/TerritoryMusic.wav");
             am.territoryTension = Clip("Assets/Audio/Music/TerritoryTension.wav");
+            am.swampMusic = Clip("Assets/Audio/Music/SwampMusic.wav");
+            am.swampTension = Clip("Assets/Audio/Music/SwampTension.wav");
             am.finalMusic = Clip("Assets/Audio/Music/FinalMusic.wav");
             am.finalTension = Clip("Assets/Audio/Music/FinalTension.wav");
             am.jumpSfx = Clip("Assets/Audio/SFX/Hop.wav");

@@ -40,6 +40,7 @@ namespace Raranes.EditorTools
             CheckMainMenuUI(checks);
             CheckLevelScene(checks);
             CheckLevel2Scene(checks);
+            CheckLevel3Scene(checks);
             CheckLevel4Scene(checks);
             CheckLevel5Scene(checks);
             CheckLevelVisuals(checks);
@@ -193,6 +194,8 @@ namespace Raranes.EditorTools
                 "Assets/Audio/Music/TerritoryTension.wav",
                 "Assets/Audio/Music/FinalMusic.wav",
                 "Assets/Audio/Music/FinalTension.wav",
+                "Assets/Audio/Music/SwampMusic.wav",
+                "Assets/Audio/Music/SwampTension.wav",
                 "Assets/Audio/SFX/Hop.wav",
                 "Assets/Audio/SFX/Heart.wav",
                 "Assets/Audio/SFX/Fall.wav",
@@ -357,6 +360,84 @@ namespace Raranes.EditorTools
             bool arrowOk = arrow != null && arrow.floorSplitsY != null && arrow.floorSplitsY.Length == 2 &&
                            arrow.links != null && arrow.links.Length == 3 && arrow.refuge != null;
             Add(checks, "Flecha guía por pisos (suelo / ramas bajas / ramas altas)", arrowOk, arrowOk ? "OK" : "Sin configurar");
+        }
+
+        static void CheckLevel3Scene(List<Check> checks)
+        {
+            string path = RaranesBuilder.ScenePath("Level03_ElPantano");
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+            {
+                Add(checks, "Contenido del nivel 3", false, "La escena no existe");
+                return;
+            }
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+            int players = Count<PlayerController>(), enemies = Count<EnemyAI>(), apples = Count<AppleCollectible>();
+            int water = Count<WaterZone>(), sinking = Count<SinkingPad>(), mud = Count<MudZone>(), plants = Count<BitingPlant>();
+            int holes = Count<SnakeHole>(), decks = Count<CanopyDeck>(), hearts = Count<HeartPickup>(), hides = Count<HideSpot>();
+            int shelters = Count<ShelterZone>(), levels = Count<LevelManager>(), portals = Count<Portal>();
+            int areas = Count<LevelArea>(), flies = Count<Firefly>();
+            bool ok = players == 1 && enemies == 1 && apples == 6 && water == 3 && sinking >= 3 && mud == 3 && plants >= 8 &&
+                      holes == 7 && decks >= 12 && hearts == 1 && hides >= 8 && shelters == 1 && levels == 1 && portals == 2 && areas == 2;
+            Add(checks, "Contenido del nivel 3", ok,
+                $"manzanas {apples}, agua {water}, nenúfares y orillas firmes {decks} (viejos {sinking}), lodo {mud}, plantas {plants}, " +
+                $"madrigueras {holes}, corazones {hearts}, escondites {hides}, portales {portals}, áreas {areas}, luciérnagas {flies}");
+
+            LevelManager lm = UnityEngine.Object.FindFirstObjectByType<LevelManager>();
+            ShelterZone zone = UnityEngine.Object.FindFirstObjectByType<ShelterZone>();
+            bool wired = lm != null && lm.levelNumber == 3 && lm.applesRequired == 6 && lm.enableDoubleJump &&
+                         lm.player != null && lm.enemy != null && lm.ui != null && zone != null && zone.level == lm &&
+                         lm.nextLevelScene == "Level04_ElTerritorio";
+            Add(checks, "Conexiones del nivel 3 (6 manzanas, doble brinco, madriguera, sigue el nivel 4)", wired, wired ? "OK" : "Referencias sin asignar");
+
+            // Manzanas, inicio y plantas: nunca en el agua sin algo firme debajo, ni dentro de un collider sólido
+            Physics2D.SyncTransforms();
+            var waters = UnityEngine.Object.FindObjectsByType<WaterZone>(FindObjectsSortMode.None);
+            bool Wet(Vector2 p)
+            {
+                bool inWater = false;
+                foreach (var w in waters) if (w.GetComponent<Collider2D>().OverlapPoint(p)) inWater = true;
+                if (!inWater) return false;
+                foreach (var c in Physics2D.OverlapPointAll(p))
+                    if (c.isTrigger && c.enabled && c.GetComponent<CanopyDeck>() != null) return false;
+                return true;
+            }
+            bool Solid(Vector2 p)
+            {
+                foreach (var c in Physics2D.OverlapPointAll(p))
+                    if (!c.isTrigger && c.GetComponentInParent<PlayerController>() == null) return true;
+                return false;
+            }
+            string bad = "";
+            foreach (var a in UnityEngine.Object.FindObjectsByType<AppleCollectible>(FindObjectsSortMode.None))
+            {
+                Vector2 p = a.transform.position;
+                if (Wet(p) || Solid(p)) bad += $"manzana {p} ";
+            }
+            if (lm != null && lm.spawnPoint != null && (Wet(lm.spawnPoint.position) || Solid(lm.spawnPoint.position))) bad += "inicio ";
+            foreach (var pl in UnityEngine.Object.FindObjectsByType<BitingPlant>(FindObjectsSortMode.None))
+                if (Wet(pl.transform.position)) bad += $"planta en el agua {(Vector2)pl.transform.position} ";
+            Add(checks, "Nivel 3: manzanas, inicio y plantas en suelo firme (no en el agua ni en paredes)", bad.Length == 0, bad.Length == 0 ? "OK" : bad);
+
+            // Cada banda de agua se puede cruzar: tiene nenúfares o islas/troncos dentro
+            string crossings = "";
+            bool crossOk = true;
+            foreach (var w in waters)
+            {
+                var col = w.GetComponent<Collider2D>();
+                int n = 0;
+                foreach (var d in UnityEngine.Object.FindObjectsByType<CanopyDeck>(FindObjectsSortMode.None))
+                    if (col.OverlapPoint(d.transform.position)) n++;
+                crossOk &= n >= 2;
+                crossings += $"{w.name}: {n} · ";
+            }
+            Add(checks, "Nivel 3: el agua se cruza por nenúfares, islas o troncos", crossOk, crossings);
+
+            ObjectiveArrow arrow = UnityEngine.Object.FindFirstObjectByType<ObjectiveArrow>();
+            LevelArea dark = null;
+            foreach (var a in UnityEngine.Object.FindObjectsByType<LevelArea>(FindObjectsSortMode.None)) if (a.dark) dark = a;
+            bool arrowOk = arrow != null && arrow.refuge != null && dark != null && dark.entranceHint != null && dark.exitHint != null;
+            Add(checks, "Flecha guía: refugio y entrada del sauce hundido (zona oscura)", arrowOk, arrowOk ? "OK" : "Sin configurar");
         }
 
         static void CheckLevel4Scene(List<Check> checks)

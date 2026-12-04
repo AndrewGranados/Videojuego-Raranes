@@ -8,10 +8,11 @@ está enferma. Cada nivel es un día: Nico va cada vez más lejos y el bosque ca
 - **Motor:** Unity `6000.3.23f1` (2D, Input clásico).
 - **Género:** aventura 2D en vista superior: exploración libre, brincos, recolección y evasión.
 - **Diseño de los 5 niveles:** [`docs/DISENO_NIVELES.md`](docs/DISENO_NIVELES.md).
-- **Estado:** Niveles 1 y 2 jugables (menú, intro, instrucciones, niveles, nivel
-  completado y game over) con arte ilustrado HD y audio ambiental de Ssspencer.
-  **71/71** comprobaciones automáticas, **6/6** pruebas PlayMode y build Windows
-  generada. Niveles 3–5 definidos en el concepto, pendientes de implementar.
+- **Estado:** los **5 niveles jugables** (menú, intro, instrucciones, selector de niveles,
+  nivel completado y game over). **101/101** comprobaciones automáticas y **13/13** pruebas
+  PlayMode.
+- **Documentación general del proyecto** (qué es, historia, mecánicas, tecnología,
+  arquitectura, pruebas): [`docs/DOCUMENTACION_PROYECTO.md`](docs/DOCUMENTACION_PROYECTO.md).
 
 ## Requisitos
 

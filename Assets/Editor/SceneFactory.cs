@@ -33,6 +33,7 @@ namespace Raranes.EditorTools
             BuildInstructions();
             BuildLevel01();
             BuildLevel02();
+            BuildLevel03();
             BuildLevel04();
             BuildLevel05();
             BuildLevelComplete();
@@ -79,7 +80,7 @@ namespace Raranes.EditorTools
             Button credits = AddButton(canvas.transform, "CreditsButton", "Créditos", Center, Center, new Vector2(0f, -228f), new Vector2(380f, 56f), 30);
             Button quit = AddButton(canvas.transform, "QuitButton", "Salir", Center, Center, new Vector2(0f, -296f), new Vector2(380f, 56f), 30);
 
-            // ---- Level select panel (todos los niveles que existen; el 3 aparece como "próximamente")
+            // ---- Level select panel (un nivel sin escena aparece como "próximamente")
             GameObject lvlRoot = CreatePanelRoot(canvas.transform, "LevelSelectPanel");
             Image lvlBox = AddPanelBox(lvlRoot.transform, new Vector2(980f, 600f));
             AddPanelTitle(lvlBox.transform, "Elegir nivel", 230f);
@@ -129,7 +130,7 @@ namespace Raranes.EditorTools
                 "Diego López Espinoza\n" +
                 "Personajes ilustrados, mundo abierto, música y efectos: hechos para este proyecto\n" +
                 "Motor: Unity 2D\n\n" +
-                "Niveles 1, 2, 4 y 5 jugables · Nivel 3: en desarrollo",
+                "Los 5 niveles jugables",
                 26, TextAnchor.UpperCenter, Cream);
             Box(credBody.rectTransform, Center, Center, new Vector2(0f, 20f), new Vector2(720f, 290f));
             Button closeCred = AddButton(credBox.transform, "Close", "Cerrar", Center, Center, new Vector2(0f, -195f), new Vector2(280f, 60f), 28);
@@ -469,6 +470,7 @@ namespace Raranes.EditorTools
             {
                 new LevelEnding { level = 1, levelName = "El pequeño bosque", nextName = "El bosque profundo", dialogue = Level1Ending },
                 new LevelEnding { level = 2, levelName = "El bosque profundo", nextName = "El pantano", dialogue = Level2Ending },
+                new LevelEnding { level = 3, levelName = "El pantano", nextName = "El territorio de Ssspencer", dialogue = Level3Ending },
                 new LevelEnding { level = 4, levelName = "El territorio de Ssspencer", nextName = "La gran manzana", dialogue = Level4Ending },
                 new LevelEnding { level = 5, levelName = "La gran manzana", nextName = "", dialogue = Level5Ending,
                                   title = "¡Raranes se salvó!", lastButton = "Fin" },
@@ -500,6 +502,18 @@ namespace Raranes.EditorTools
             "Raranes: Pero crece al final del territorio. Ssspencer jamás te dejará llegar tan fácil.",
             "Nico: Ya sé cómo se mueve: lo estuve observando todo el día. Mañana iré por ella.",
             "Esa noche Nico casi no duerme. Mañana empieza el Día 5: la Gran Manzana."
+        };
+
+        static readonly string[] Level3Ending =
+        {
+            "Nico: ¡Raranes! ¡Seis manzanas del pantano! Y no me caí al agua... casi nunca.",
+            "Raranes: Hueles a lodo y a niebla, Nico. Gracias...",
+            "Raranes come despacio. Hoy logra dar unos pasos dentro del refugio.",
+            "Nico: En la orilla norte encontré huellas de víbora y pieles mudadas. Eran de Ssspencer.",
+            "Nico: Las huellas iban hacia su territorio. Y allá están las mejores manzanas que quedan.",
+            "Raranes: ¿Su territorio? Nico, ahí Ssspencer es más rápido... y vigila cada paso.",
+            "Nico: El camino a las mejores manzanas pasa junto a su guarida. No hay otro.",
+            "Esa noche Nico estudia las huellas que dibujó en la tierra. Mañana empieza el Día 4: el territorio de Ssspencer."
         };
 
         static readonly string[] Level2Ending =
