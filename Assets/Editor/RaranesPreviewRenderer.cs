@@ -53,7 +53,7 @@ namespace Raranes.EditorTools
                 if (RenderScene("Level05_LaGranManzana", "15_Level05_inicio", null)) ok++;
                 if (RenderScene("Level05_LaGranManzana", "16_Level05_agujeros_y_madrigueras", new Vector3(-9f, -2f, -10f))) ok++;
                 if (RenderScene("Level05_LaGranManzana", "17_Level05_ramas_del_arbol_dorado", new Vector3(-4f, 20f, -10f))) ok++;
-                if (RenderScene("Level05_LaGranManzana", "18_Level05_la_gran_manzana", new Vector3(0f, 46f, -10f))) ok++;
+                if (RenderScene("Level05_LaGranManzana", "18_Level05_la_gran_manzana", new Vector3(-0.5f, 42f, -10f))) ok++;
                 if (RenderScene("Level05_LaGranManzana", "19_Level05_camino_de_las_zarzas", new Vector3(16f, -3f, -10f))) ok++;
                 if (RenderScene("Level05_LaGranManzana", "20_Level05_huida_hacia_la_madriguera", new Vector3(10f, -14f, -10f))) ok++;
                 if (RenderScene("LevelComplete", "21_LevelComplete_final", null)) ok++;

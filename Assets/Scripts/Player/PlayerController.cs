@@ -101,6 +101,14 @@ namespace Raranes
             if (shadow != null) _shadowScaleBase = shadow.localScale;
         }
 
+        /// <summary>Solo para pruebas automáticas: dirección simulada (null = teclado).</summary>
+        public static Vector2? TestMove;
+        /// <summary>Solo para pruebas automáticas: simula presionar Espacio en el siguiente cuadro.</summary>
+        public static bool TestJumpPressed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetTestInput() { TestMove = null; TestJumpPressed = false; }
+
         bool CanControl => !IsCaptured && _lockCount == 0 && _knockTimer <= 0f;
 
         void Update()
@@ -116,9 +124,10 @@ namespace Raranes
                         - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
                 float y = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
                         - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
-                _move = Vector2.ClampMagnitude(new Vector2(x, y), 1f);
+                _move = Vector2.ClampMagnitude(TestMove ?? new Vector2(x, y), 1f);
 
-                if (Input.GetKeyDown(KeyCode.Space)) _hopBuffer = hopBufferTime;
+                if (Input.GetKeyDown(KeyCode.Space) || TestJumpPressed) _hopBuffer = hopBufferTime;
+                TestJumpPressed = false;
                 InteractPressed = Input.GetKeyDown(KeyCode.E);
 
                 if (_climb != null)
@@ -130,7 +139,15 @@ namespace Raranes
                 if (_hopBuffer > 0f)
                 {
                     if (!_hopping && _hopCool <= 0f) StartHop(hopDuration, hopHeight, false);
-                    else if (_hopping && allowDoubleJump && !_usedDouble) StartHop(doubleHopDuration, doubleHopHeight, true);
+                    else if (_hopping && allowDoubleJump && !_usedDouble)
+                    {
+                        // Si el segundo Espacio llega antes de lo más alto del brinco, el doble brinco
+                        // conserva lo que faltaba del primero: así "Espacio x2" rápido nunca acorta el
+                        // salto (antes quedaba más corto que un brinco normal y Nico caía al hueco).
+                        float remaining = Mathf.Max(0f, _hopDur - _hopTimer);
+                        float extra = Mathf.Max(0f, remaining - _hopDur * 0.5f);
+                        StartHop(doubleHopDuration + extra, doubleHopHeight, true);
+                    }
                 }
 
                 if (_move.sqrMagnitude > 0.01f)
@@ -189,6 +206,15 @@ namespace Raranes
             _squash = new Vector3(0.85f, 1.15f, 1f);
             if (isDouble) _usedDouble = true;
             else { _usedDouble = false; if (dust != null) dust.Play(); }
+            // Impulso al despegar: si Nico brinca desde parado (o casi) con una dirección presionada,
+            // sale ya a velocidad de brinco. En el aire acelera a la mitad y antes no alcanzaba los huecos.
+            if (_rb != null && _move.sqrMagnitude > 0.01f && _climb == null)
+            {
+                float slow = Mathf.Lerp(SpeedMultiplier, 1f, 0.5f);
+                Vector2 launch = _move * moveSpeed * slow * hopSpeedMultiplier;
+                if (Vector2.Dot(_rb.linearVelocity, _move.normalized) < launch.magnitude)
+                    _rb.linearVelocity = launch;
+            }
             AudioManager.Instance?.PlayJump();
             OnHopped?.Invoke();
         }

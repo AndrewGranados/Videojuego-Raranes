@@ -1,113 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="13" result="Passed" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 15:45:31Z" end-time="2026-12-04 15:46:23Z" duration="51.9283293">
-  <test-suite type="TestSuite" id="1019" name="Raranes_ El ultimo bocado" fullname="Raranes_ El ultimo bocado" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-04 15:45:31Z" end-time="2026-12-04 15:46:23Z" duration="51.928329" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="14" result="Passed" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 17:50:20Z" end-time="2026-12-04 17:51:26Z" duration="65.4935535">
+  <test-suite type="TestSuite" id="1020" name="Raranes_ El ultimo bocado" fullname="Raranes_ El ultimo bocado" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-04 17:50:20Z" end-time="2026-12-04 17:51:26Z" duration="65.493554" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="PlayMode" />
     </properties>
-    <test-suite type="Assembly" id="1015" name="Raranes.PlayModeTests.dll" fullname="C:/Users/mafer/OneDrive/Escritorio/VodeojuegoRaranes/Library/ScriptAssemblies/Raranes.PlayModeTests.dll" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-04 15:45:31Z" end-time="2026-12-04 15:46:23Z" duration="51.918684" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1016" name="Raranes.PlayModeTests.dll" fullname="C:/Users/mafer/OneDrive/Escritorio/VodeojuegoRaranes/Library/ScriptAssemblies/Raranes.PlayModeTests.dll" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-04 17:50:20Z" end-time="2026-12-04 17:51:26Z" duration="65.478727" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="11828" />
+        <property name="_PID" value="12892" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="PlayMode" />
         <property name="EditorOnly" value="False" />
       </properties>
-      <test-suite type="TestSuite" id="1016" name="Raranes" fullname="Raranes" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-04 15:45:31Z" end-time="2026-12-04 15:46:23Z" duration="51.918094" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1017" name="Raranes" fullname="Raranes" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-04 17:50:20Z" end-time="2026-12-04 17:51:26Z" duration="65.477843" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1017" name="Tests" fullname="Raranes.Tests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-04 15:45:31Z" end-time="2026-12-04 15:46:23Z" duration="51.917756" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1018" name="Tests" fullname="Raranes.Tests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-04 17:50:20Z" end-time="2026-12-04 17:51:26Z" duration="65.477246" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestFixture" id="1001" name="RaranesPlayModeTests" fullname="Raranes.Tests.RaranesPlayModeTests" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-04 15:45:31Z" end-time="2026-12-04 15:46:23Z" duration="51.916564" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1001" name="RaranesPlayModeTests" fullname="Raranes.Tests.RaranesPlayModeTests" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-04 17:50:20Z" end-time="2026-12-04 17:51:26Z" duration="65.475088" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1005" name="Captura_Descuenta_Vida_Y_Reaparece" fullname="Raranes.Tests.RaranesPlayModeTests.Captura_Descuenta_Vida_Y_Reaparece" methodname="Captura_Descuenta_Vida_Y_Reaparece" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1398251267" result="Passed" start-time="2026-12-04 15:45:31Z" end-time="2026-12-04 15:45:34Z" duration="2.482265" asserts="0">
+            <test-case id="1005" name="Captura_Descuenta_Vida_Y_Reaparece" fullname="Raranes.Tests.RaranesPlayModeTests.Captura_Descuenta_Vida_Y_Reaparece" methodname="Captura_Descuenta_Vida_Y_Reaparece" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1769766411" result="Passed" start-time="2026-12-04 17:50:20Z" end-time="2026-12-04 17:50:23Z" duration="2.723727" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1002" name="Escenas_Son_2D_Con_Camara_Ortografica" fullname="Raranes.Tests.RaranesPlayModeTests.Escenas_Son_2D_Con_Camara_Ortografica" methodname="Escenas_Son_2D_Con_Camara_Ortografica" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="682123128" result="Passed" start-time="2026-12-04 15:45:34Z" end-time="2026-12-04 15:45:36Z" duration="2.458846" asserts="0">
+            <test-case id="1002" name="Escenas_Son_2D_Con_Camara_Ortografica" fullname="Raranes.Tests.RaranesPlayModeTests.Escenas_Son_2D_Con_Camara_Ortografica" methodname="Escenas_Son_2D_Con_Camara_Ortografica" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="306569005" result="Passed" start-time="2026-12-04 17:50:23Z" end-time="2026-12-04 17:50:26Z" duration="2.912208" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1003" name="Flujo_Menu_Intro_Instrucciones_Nivel" fullname="Raranes.Tests.RaranesPlayModeTests.Flujo_Menu_Intro_Instrucciones_Nivel" methodname="Flujo_Menu_Intro_Instrucciones_Nivel" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="2114385479" result="Passed" start-time="2026-12-04 15:45:36Z" end-time="2026-12-04 15:45:39Z" duration="2.250770" asserts="0">
+            <test-case id="1003" name="Flujo_Menu_Intro_Instrucciones_Nivel" fullname="Raranes.Tests.RaranesPlayModeTests.Flujo_Menu_Intro_Instrucciones_Nivel" methodname="Flujo_Menu_Intro_Instrucciones_Nivel" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="347842044" result="Passed" start-time="2026-12-04 17:50:26Z" end-time="2026-12-04 17:50:28Z" duration="2.383055" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1007" name="GameOver_Y_Reintento" fullname="Raranes.Tests.RaranesPlayModeTests.GameOver_Y_Reintento" methodname="GameOver_Y_Reintento" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="786324262" result="Passed" start-time="2026-12-04 15:45:39Z" end-time="2026-12-04 15:45:40Z" duration="1.524490" asserts="0">
+            <test-case id="1007" name="GameOver_Y_Reintento" fullname="Raranes.Tests.RaranesPlayModeTests.GameOver_Y_Reintento" methodname="GameOver_Y_Reintento" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="889948181" result="Passed" start-time="2026-12-04 17:50:28Z" end-time="2026-12-04 17:50:30Z" duration="1.634318" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1004" name="Nivel1_Contenido_Y_Encuadre" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel1_Contenido_Y_Encuadre" methodname="Nivel1_Contenido_Y_Encuadre" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="393376715" result="Passed" start-time="2026-12-04 15:45:40Z" end-time="2026-12-04 15:45:40Z" duration="0.260159" asserts="0">
+            <test-case id="1004" name="Nivel1_Contenido_Y_Encuadre" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel1_Contenido_Y_Encuadre" methodname="Nivel1_Contenido_Y_Encuadre" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1542906579" result="Passed" start-time="2026-12-04 17:50:30Z" end-time="2026-12-04 17:50:30Z" duration="0.292879" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1009" name="Nivel2_Cinco_Manzanas_Doble_Brinco_Y_Reinicio_Correcto" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel2_Cinco_Manzanas_Doble_Brinco_Y_Reinicio_Correcto" methodname="Nivel2_Cinco_Manzanas_Doble_Brinco_Y_Reinicio_Correcto" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1281026556" result="Passed" start-time="2026-12-04 15:45:40Z" end-time="2026-12-04 15:45:42Z" duration="1.586506" asserts="0">
+            <test-case id="1009" name="Nivel2_Cinco_Manzanas_Doble_Brinco_Y_Reinicio_Correcto" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel2_Cinco_Manzanas_Doble_Brinco_Y_Reinicio_Correcto" methodname="Nivel2_Cinco_Manzanas_Doble_Brinco_Y_Reinicio_Correcto" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1467158766" result="Passed" start-time="2026-12-04 17:50:30Z" end-time="2026-12-04 17:50:32Z" duration="1.770754" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1012" name="Nivel2_Continua_Al_Siguiente_Nivel_Que_Exista" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel2_Continua_Al_Siguiente_Nivel_Que_Exista" methodname="Nivel2_Continua_Al_Siguiente_Nivel_Que_Exista" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="2042035812" result="Passed" start-time="2026-12-04 15:45:42Z" end-time="2026-12-04 15:45:43Z" duration="0.557559" asserts="0">
+            <test-case id="1012" name="Nivel2_Continua_Al_Siguiente_Nivel_Que_Exista" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel2_Continua_Al_Siguiente_Nivel_Que_Exista" methodname="Nivel2_Continua_Al_Siguiente_Nivel_Que_Exista" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="529662531" result="Passed" start-time="2026-12-04 17:50:32Z" end-time="2026-12-04 17:50:33Z" duration="0.683878" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1011" name="Nivel3_El_Pantano_Agua_Lodo_Y_Nenufares" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel3_El_Pantano_Agua_Lodo_Y_Nenufares" methodname="Nivel3_El_Pantano_Agua_Lodo_Y_Nenufares" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="210770328" result="Passed" start-time="2026-12-04 15:45:43Z" end-time="2026-12-04 15:45:46Z" duration="3.696403" asserts="0">
+            <test-case id="1011" name="Nivel3_El_Pantano_Agua_Lodo_Y_Nenufares" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel3_El_Pantano_Agua_Lodo_Y_Nenufares" methodname="Nivel3_El_Pantano_Agua_Lodo_Y_Nenufares" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1307081012" result="Passed" start-time="2026-12-04 17:50:33Z" end-time="2026-12-04 17:50:36Z" duration="3.758755" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1010" name="Nivel4_Ocho_Manzanas_Y_Ssspencer_Sigue_Su_Ciclo" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel4_Ocho_Manzanas_Y_Ssspencer_Sigue_Su_Ciclo" methodname="Nivel4_Ocho_Manzanas_Y_Ssspencer_Sigue_Su_Ciclo" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1108988976" result="Passed" start-time="2026-12-04 15:45:46Z" end-time="2026-12-04 15:46:07Z" duration="20.332101" asserts="0">
+            <test-case id="1010" name="Nivel4_Ocho_Manzanas_Y_Ssspencer_Sigue_Su_Ciclo" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel4_Ocho_Manzanas_Y_Ssspencer_Sigue_Su_Ciclo" methodname="Nivel4_Ocho_Manzanas_Y_Ssspencer_Sigue_Su_Ciclo" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="148990737" result="Passed" start-time="2026-12-04 17:50:36Z" end-time="2026-12-04 17:50:57Z" duration="20.306070" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1013" name="Nivel5_La_Gran_Manzana_Desata_El_Frenesi" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel5_La_Gran_Manzana_Desata_El_Frenesi" methodname="Nivel5_La_Gran_Manzana_Desata_El_Frenesi" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1468570018" result="Passed" start-time="2026-12-04 15:46:07Z" end-time="2026-12-04 15:46:11Z" duration="4.631890" asserts="0">
+            <test-case id="1013" name="Nivel5_La_Gran_Manzana_Desata_El_Frenesi" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel5_La_Gran_Manzana_Desata_El_Frenesi" methodname="Nivel5_La_Gran_Manzana_Desata_El_Frenesi" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="56857023" result="Passed" start-time="2026-12-04 17:50:57Z" end-time="2026-12-04 17:51:01Z" duration="4.732020" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1014" name="Selector_De_Niveles_Lleva_Directo_Al_Nivel_5" fullname="Raranes.Tests.RaranesPlayModeTests.Selector_De_Niveles_Lleva_Directo_Al_Nivel_5" methodname="Selector_De_Niveles_Lleva_Directo_Al_Nivel_5" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="275955879" result="Passed" start-time="2026-12-04 15:46:11Z" end-time="2026-12-04 15:46:12Z" duration="0.957519" asserts="0">
+            <test-case id="1014" name="Nivel5_Se_Puede_Subir_Brincando_Hasta_La_Gran_Manzana" fullname="Raranes.Tests.RaranesPlayModeTests.Nivel5_Se_Puede_Subir_Brincando_Hasta_La_Gran_Manzana" methodname="Nivel5_Se_Puede_Subir_Brincando_Hasta_La_Gran_Manzana" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="477337597" result="Passed" start-time="2026-12-04 17:51:01Z" end-time="2026-12-04 17:51:13Z" duration="11.634241" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1008" name="Tres_Capturas_Conservan_Manzanas_Y_Llevan_A_GameOver" fullname="Raranes.Tests.RaranesPlayModeTests.Tres_Capturas_Conservan_Manzanas_Y_Llevan_A_GameOver" methodname="Tres_Capturas_Conservan_Manzanas_Y_Llevan_A_GameOver" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1651221496" result="Passed" start-time="2026-12-04 15:46:12Z" end-time="2026-12-04 15:46:21Z" duration="8.968505" asserts="0">
+            <test-case id="1015" name="Selector_De_Niveles_Lleva_Directo_Al_Nivel_5" fullname="Raranes.Tests.RaranesPlayModeTests.Selector_De_Niveles_Lleva_Directo_Al_Nivel_5" methodname="Selector_De_Niveles_Lleva_Directo_Al_Nivel_5" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="851387315" result="Passed" start-time="2026-12-04 17:51:13Z" end-time="2026-12-04 17:51:14Z" duration="1.126555" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1006" name="Victoria_Lleva_A_LevelComplete" fullname="Raranes.Tests.RaranesPlayModeTests.Victoria_Lleva_A_LevelComplete" methodname="Victoria_Lleva_A_LevelComplete" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="576241457" result="Passed" start-time="2026-12-04 15:46:21Z" end-time="2026-12-04 15:46:23Z" duration="2.195474" asserts="0">
+            <test-case id="1008" name="Tres_Capturas_Conservan_Manzanas_Y_Llevan_A_GameOver" fullname="Raranes.Tests.RaranesPlayModeTests.Tres_Capturas_Conservan_Manzanas_Y_Llevan_A_GameOver" methodname="Tres_Capturas_Conservan_Manzanas_Y_Llevan_A_GameOver" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="145116122" result="Passed" start-time="2026-12-04 17:51:14Z" end-time="2026-12-04 17:51:23Z" duration="9.199161" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
-              <output><![CDATA[Saving results to: C:/Users/mafer/AppData/Local/Temp/claude/s/762300487291/scratchpad/tests3b.xml
+            </test-case>
+            <test-case id="1006" name="Victoria_Lleva_A_LevelComplete" fullname="Raranes.Tests.RaranesPlayModeTests.Victoria_Lleva_A_LevelComplete" methodname="Victoria_Lleva_A_LevelComplete" classname="Raranes.Tests.RaranesPlayModeTests" runstate="Runnable" seed="1952980960" result="Passed" start-time="2026-12-04 17:51:23Z" end-time="2026-12-04 17:51:26Z" duration="2.295250" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/mafer/AppData/Local/Temp/claude/s/762300487291/scratchpad/tests6.xml
 ]]></output>
             </test-case>
           </test-suite>
