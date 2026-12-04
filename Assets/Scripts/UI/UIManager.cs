@@ -45,12 +45,20 @@ namespace Raranes
             _gm.OnLivesChanged -= HandleLives;
         }
 
+        [Tooltip("Si el nivel pide una sola manzana especial (Nivel 5: \"la Gran Manzana\"), el objetivo la nombra")]
+        public string singleAppleName = "";
+
+        string Objective(int required) =>
+            !string.IsNullOrEmpty(singleAppleName) ? $"Objetivo: consigue {singleAppleName} y vuelve {homeName}"
+            : required == 1 ? $"Objetivo: consigue 1 manzana y vuelve {homeName}"
+            : $"Objetivo: consigue {required} manzanas y vuelve {homeName}";
+
         public void SetLevelInfo(int number, string levelName, int required)
         {
             if (levelText != null) levelText.text = $"Nivel {number} — {levelName}";
             if (applesText != null) applesText.text = $"Manzanas: 0/{required}";
             if (objectiveText != null)
-                objectiveText.text = $"Objetivo: consigue {required} manzanas y vuelve {homeName}";
+                objectiveText.text = Objective(required);
         }
 
         void HandleApples(int current, int required)
@@ -60,9 +68,9 @@ namespace Raranes
             if (objectiveText != null)
                 objectiveText.text = current >= required
                     ? $"¡Objetivo cumplido! Vuelve {homeName}."
-                    : $"Objetivo: consigue {required} manzanas y vuelve {homeName}";
+                    : Objective(required);
 
-            if (current >= required && _lastApples < required)
+            if (current >= required && _lastApples < required && string.IsNullOrEmpty(singleAppleName))
                 ShowMessage($"¡Manzanas completas! Regresa {homeName}.", 3f);
 
             _lastApples = current;

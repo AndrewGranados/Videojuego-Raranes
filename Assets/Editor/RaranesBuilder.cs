@@ -43,6 +43,8 @@ namespace Raranes.EditorTools
             "Instructions",
             "Level01_ElPequenoBosque",
             "Level02_ElBosqueProfundo",
+            "Level04_ElTerritorio",
+            "Level05_LaGranManzana",
             "LevelComplete",
             "GameOver"
         };

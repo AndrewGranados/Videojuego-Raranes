@@ -149,17 +149,48 @@ namespace Raranes
             private set { PlayerPrefs.SetInt("raranes_level_unlocked", value); PlayerPrefs.Save(); }
         }
 
-        /// <summary>True si la escena del siguiente nivel ya existe en Build Settings.</summary>
-        public bool NextLevelAvailable =>
-            !string.IsNullOrEmpty(nextLevelSceneName) && Application.CanStreamedLevelBeLoaded(nextLevelSceneName);
+        /// <summary>
+        /// Escena a la que lleva "siguiente nivel". Si el siguiente aún no está en el juego
+        /// (p. ej. el Nivel 3 en preparación), salta al próximo nivel que sí exista.
+        /// Devuelve null si no queda ninguno.
+        /// </summary>
+        public string ResolvedNextLevelScene
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(nextLevelSceneName) && Application.CanStreamedLevelBeLoaded(nextLevelSceneName))
+                    return nextLevelSceneName;
+                if (string.IsNullOrEmpty(nextLevelSceneName)) return null;
+                int from = System.Array.IndexOf(levelScenes, nextLevelSceneName);
+                if (from < 0) from = LevelNumber;
+                for (int i = from; i < levelScenes.Length; i++)
+                    if (Application.CanStreamedLevelBeLoaded(levelScenes[i])) return levelScenes[i];
+                return null;
+            }
+        }
+
+        /// <summary>Número (1–5) del nivel al que lleva "siguiente nivel", o 0 si no hay.</summary>
+        public int NextLevelNumber
+        {
+            get
+            {
+                string s = ResolvedNextLevelScene;
+                int i = s != null ? System.Array.IndexOf(levelScenes, s) : -1;
+                return i >= 0 ? i + 1 : 0;
+            }
+        }
+
+        /// <summary>True si hay un siguiente nivel jugable en Build Settings.</summary>
+        public bool NextLevelAvailable => ResolvedNextLevelScene != null;
 
         public void ContinueToNextLevel()
         {
-            if (NextLevelAvailable)
+            string next = ResolvedNextLevelScene;
+            if (next != null)
             {
                 Time.timeScale = 1f;
                 SetState(GameState.Playing);
-                GoToScene(nextLevelSceneName);
+                GoToScene(next);
             }
             else ReturnToMenu();
         }
@@ -170,7 +201,8 @@ namespace Raranes
             if (!HasAllApples) return;
 
             SetState(GameState.LevelComplete);
-            if (HighestLevelUnlocked < LevelNumber + 1) HighestLevelUnlocked = LevelNumber + 1;
+            int unlocked = Mathf.Max(LevelNumber + 1, NextLevelNumber);
+            if (HighestLevelUnlocked < unlocked) HighestLevelUnlocked = unlocked;
             OnLevelWon?.Invoke();
         }
 

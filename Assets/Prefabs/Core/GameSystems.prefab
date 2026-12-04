@@ -83,6 +83,10 @@ MonoBehaviour:
   burrowMusic: {fileID: 8300000, guid: 47d64e5dae685f946b5e6e7add701b8e, type: 3}
   deepForestMusic: {fileID: 8300000, guid: 29c638cdbc23c2245af70173e6753b5e, type: 3}
   deepTensionMusic: {fileID: 8300000, guid: de3931bbb77730d429853d7c6a3e585d, type: 3}
+  territoryMusic: {fileID: 8300000, guid: 32404c71c6c9dbc419ebcf9499d1da26, type: 3}
+  territoryTension: {fileID: 8300000, guid: 1d2e141673698e9498bfec965cb80454, type: 3}
+  finalMusic: {fileID: 8300000, guid: 55971606015681149ab63fdeb15c947c, type: 3}
+  finalTension: {fileID: 8300000, guid: 71d94b47dd06434489db10611538d46c, type: 3}
   jumpSfx: {fileID: 8300000, guid: 6a21e19c94722b443a765933a044c847, type: 3}
   landSfx: {fileID: 8300000, guid: d514ac50f06c4f0469fffd9b8ddf54a0, type: 3}
   appleSfx: {fileID: 8300000, guid: 493321a589f631746ac292cc0f712316, type: 3}
