@@ -58,6 +58,12 @@ namespace Raranes.EditorTools
                 if (RenderScene("Level05_LaGranManzana", "20_Level05_huida_hacia_la_madriguera", new Vector3(10f, -14f, -10f))) ok++;
                 if (RenderScene("LevelComplete", "21_LevelComplete_final", null)) ok++;
                 if (RenderScene("MainMenu", "22_MainMenu_elegir_nivel", null)) ok++;
+                if (RenderScene("Level03_ElPantano", "23_Level03_inicio", null)) ok++;
+                if (RenderScene("Level03_ElPantano", "24_Level03_laguna_de_los_nenufares", new Vector3(0f, -9.5f, -10f))) ok++;
+                if (RenderScene("Level03_ElPantano", "25_Level03_pasillo_de_plantas_y_lodo", new Vector3(-4f, 3f, -10f))) ok++;
+                if (RenderScene("Level03_ElPantano", "26_Level03_charco_grande", new Vector3(0f, 14.5f, -10f))) ok++;
+                if (RenderScene("Level03_ElPantano", "27_Level03_huellas_de_ssspencer", new Vector3(0f, 27.5f, -10f))) ok++;
+                if (RenderScene("Level03_ElPantano", "28_Level03_sauce_hundido", new Vector3(14f, -81f, -10f))) ok++;
             }
             catch (Exception e)
             {

@@ -43,6 +43,12 @@ namespace Raranes.EditorTools
             if (!File.Exists("Assets/Audio/Music/TerritoryTension.wav"))
                 Write("Assets/Audio/Music/TerritoryTension.wav", TerritoryTension(), true);
 
+            // Nivel 3: música del pantano (atardecer violeta con niebla) y su capa de tensión.
+            if (!File.Exists("Assets/Audio/Music/SwampMusic.wav"))
+                Write("Assets/Audio/Music/SwampMusic.wav", SwampMusic(), true);
+            if (!File.Exists("Assets/Audio/Music/SwampTension.wav"))
+                Write("Assets/Audio/Music/SwampTension.wav", SwampTension(), true);
+
             // Nivel 5: música de la Gran Manzana (atardecer → noche) y su capa de tensión para el frenesí.
             if (!File.Exists("Assets/Audio/Music/FinalMusic.wav"))
                 Write("Assets/Audio/Music/FinalMusic.wav", FinalMusic(), true);
@@ -418,6 +424,83 @@ namespace Raranes.EditorTools
                 // trémolo agudo disonante (semitono)
                 AddTone(b, t0, 4 * beat, root * 8f, 0.035f, 1, 0.3f, 0.3f);
                 AddTone(b, t0, 4 * beat, root * 8f * 1.0595f, 0.03f, 1, 0.3f, 0.3f);
+            }
+            Fade(b, 0.02f);
+            Normalize(b);
+            return b;
+        }
+
+        // ---------------------------------------------------------------- Nivel 3
+
+        const float SwampBeat = 60f / 76f;   // 76 pulsos por minuto: lento, húmedo
+        const int SwampBars = 12;            // ≈ 38 s
+
+        // Mi menor con sexta mayor (dórico): misterioso pero no triste. Mi–Do–Re–Si.
+        static readonly float[] SwampRoots = { 82.41f, 82.41f, 65.41f, 65.41f, 73.42f, 73.42f, 61.74f, 61.74f, 82.41f, 65.41f, 73.42f, 61.74f };
+
+        static float[] SwampMusic()
+        {
+            float beat = SwampBeat;
+            float[] b = New(SwampBars * 4 * beat);
+            for (int bar = 0; bar < SwampBars; bar++)
+            {
+                float t0 = bar * 4 * beat;
+                float root = SwampRoots[bar];
+                AddTone(b, t0, 4 * beat, root, 0.15f, 3, 0.6f, 0.6f);
+                AddTone(b, t0, 4 * beat, root * 1.5f, 0.06f, 2, 0.8f, 0.6f);
+                // gotas: arpegio lento en negras, como agua que cae
+                float[] drops = { 4f, 6f, 5.04f, 6f };
+                for (int i = 0; i < 4; i++)
+                    AddTone(b, t0 + i * beat, beat * 0.5f, root * drops[i], 0.06f, 1, 0.004f, 0.45f);
+                // croar de ranas (ruido grave muy corto) en el contratiempo
+                if (bar % 2 == 1)
+                    AddNoise(b, t0 + 2.5f * beat, 0.09f, 0.05f, 300 + bar, 0.15f);
+            }
+            float E4 = 329.63f, Fs4 = 369.99f, G4 = 392f, A4 = 440f, B4 = 493.88f, Cs5 = 554.37f, D5 = 587.33f, E5 = 659.25f;
+            float[][] phrases =
+            {
+                new[] { B4, A4, G4, Fs4, E4 },
+                new[] { G4, A4, B4, Cs5, B4 },
+                new[] { D5, Cs5, B4, A4, Fs4 },
+                new[] { E4, G4, A4, B4, E4 },
+                new[] { E5, D5, B4, A4, B4 },
+                new[] { G4, Fs4, E4, Fs4, E4 },
+            };
+            float[] rhythm = { 1f, 0.5f, 0.5f, 1f, 5f };
+            for (int p = 0; p < phrases.Length; p++)
+            {
+                float t = (p * 2 + 0.25f) * 4 * beat;
+                for (int n = 0; n < phrases[p].Length; n++)
+                {
+                    float dur = rhythm[n] * beat;
+                    AddTone(b, t, dur * 0.95f, phrases[p][n], 0.07f, 2, 0.08f, Mathf.Min(0.5f, dur * 0.6f));
+                    t += dur;
+                }
+            }
+            AddNoise(b, 0f, b.Length / (float)SR, 0.03f, 3303, 0.015f);   // brisa sobre el agua
+            Fade(b, 0.02f);
+            Normalize(b);
+            return b;
+        }
+
+        static float[] SwampTension()
+        {
+            float beat = SwampBeat;
+            float[] b = New(SwampBars * 4 * beat);
+            for (int bar = 0; bar < SwampBars; bar++)
+            {
+                float t0 = bar * 4 * beat;
+                float root = SwampRoots[bar];
+                for (int i = 0; i < 4; i++)
+                {
+                    AddTone(b, t0 + i * beat, 0.24f, root, 0.32f, 2, 0.004f, 0.2f);
+                    AddTone(b, t0 + i * beat + beat * 0.3f, 0.16f, root, 0.16f, 2, 0.004f, 0.12f);
+                }
+                // burbujas que suben (ruido filtrado en tresillos)
+                for (int i = 0; i < 12; i++)
+                    AddNoise(b, t0 + i * beat / 3f, 0.04f, i % 3 == 0 ? 0.18f : 0.09f, 1700 + bar * 12 + i, 0.7f);
+                AddTone(b, t0, 4 * beat, root * 6f, 0.035f, 1, 0.3f, 0.3f);
+                AddTone(b, t0, 4 * beat, root * 6f * 1.0595f, 0.03f, 1, 0.3f, 0.3f);
             }
             Fade(b, 0.02f);
             Normalize(b);

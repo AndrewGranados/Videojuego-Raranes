@@ -126,14 +126,48 @@ lianas de un piso al siguiente.
 El trazado (posiciones, tamaños, huecos) vive en `tools/layout_level2.py`, que revisa las
 distancias de brinco y genera `Assets/Editor/SceneFactory.Level02.Layout.cs`.
 
-## Nivel 3 — El pantano
+## Nivel 3 — El pantano (implementado)
 
-- **Objetivo:** 6 manzanas.
-- **Nuevo:** agua (no se puede nadar), nenúfares que se hunden, lodo que ralentiza y
-  plantas que lastiman.
-- **Ambiente:** niebla y luciérnagas (reutiliza la oscuridad de la madriguera).
-- **Cierre:** Nico encuentra huellas y mudas de piel de víbora; el camino a las mejores
-  manzanas pasa por la guarida.
+*Día 3, atardecer violeta con niebla. "Las manzanas cercanas al refugio comienzan a escasear.
+Raranes necesita alimento con mayor urgencia, por lo que Nico debe aventurarse más lejos."*
+Escena `Level03_ElPantano`. Trazado: `tools/layout_level3.py` → `SceneFactory.Level03.Layout.cs`
+(revisa cada cruce: brinco ≤ 2.45, doble brinco 2.8–3.6); construcción: `SceneFactory.Level03.cs`;
+arte nuevo: `SwampArt.cs` (suelo de musgo, lodo, agua turbia, nenúfares, nenúfar viejo, planta
+carnívora cerrada/abierta, juncos, tronco hueco); música `SwampMusic.wav` + capa de tensión
+`SwampTension.wav` (generadas por `SoundFactory`). Paleta: verde musgo, violeta y agua turbia.
+
+```
+  ░░ matorrales: más allá, el territorio de Ssspencer ░░
+  ORILLA NORTE   🍎 lodo de la orilla · 🍎 entre dos plantas · huellas y mudas de Ssspencer
+  ≈≈ EL CHARCO GRANDE ≈≈ nenúfares (oeste, el del medio viejo) · isla de la planta (doble brinco) · tronco roto (este)
+  tronco hueco → EL SAUCE HUNDIDO   🍎 pasillo de plantas · 🍎 campo de lodo · madrigueras de Ssspencer
+  ≈≈ LA LAGUNA DE LOS NENÚFARES ≈≈ nenúfares (oeste) · 🍎 islote del sauce (doble brinco) · nenúfares viejos (este)
+  lodo de práctica · planta de práctica
+  MADRIGUERA DE NICO (inicio y meta)
+
+  EL SAUCE HUNDIDO (oscuro, luciérnagas): estanque con nenúfares · 🍎 · ❤ escondido
+```
+
+- **Objetivo:** 6 manzanas (5 en el pantano y 1 en el sauce hundido) y volver a la madriguera.
+- **Agua (`WaterZone`):** Nico no sabe nadar. Se cruza por nenúfares, islas y troncos
+  (`CanopyDeck` dentro del agua) o brincando. Si cae: pierde una vida y vuelve a la orilla o al
+  último nenúfar que pisó, con sus manzanas.
+- **Nenúfares viejos (`SinkingPad`):** con manchas amarillas; si Nico se queda parado encima
+  ~0.9 s, tiemblan, se oscurecen y se hunden; vuelven a flotar 2.6 s después.
+- **Lodo (`MudZone`):** Nico camina a la mitad de velocidad; brincando se despega un poco.
+- **Plantas carnívoras (`BitingPlant`):** ciclo fijo y visible: cerradas (se pasa) → tiemblan y
+  se ponen rosas (aviso) → muerden. Si muerden con Nico cerca: pierde una vida y sale despedido.
+  En el pasillo de juncos muerden por turnos.
+- **Tres cruces por banda de agua:** fácil (nenúfares firmes), con premio (isla/islote, doble
+  brinco) y arriesgado (nenúfares viejos o el tronco roto).
+- **Ssspencer acecha desde el agua y el lodo:** sale de 7 madrigueras en las orillas, nada sin
+  problema y en el lodo Nico no puede huir rápido. Persecución 3.3.
+- **Reutiliza:** doble brinco, arbustos para esconderse, troncos y piedras para brincar, zona
+  oscura con luciérnagas (el sauce hundido, por el tronco hueco), flecha guía, corazón extra.
+- **Luz:** la niebla se espesa con cada manzana (de violeta a violeta oscuro).
+- **Cierre:** en la orilla norte Nico encuentra huellas y mudas de piel de Ssspencer que van
+  hacia su territorio; el camino a las mejores manzanas pasa junto a su guarida. Diálogo final
+  con Raranes en LevelComplete y gancho al Día 4.
 
 ## Nivel 4 — El territorio de Ssspencer (implementado)
 
@@ -171,8 +205,8 @@ huellas, mudas de piel, árboles secos, pilares, cueva y el gran árbol dorado);
 - **Luz:** con cada manzana anochece más (de naranja a azul noche).
 - **Cierre:** desde lo alto de la guarida se ve el gran árbol dorado: la Gran Manzana.
   Diálogo final con Raranes en LevelComplete y gancho al Día 5.
-- **Mientras no exista el Nivel 3:** al terminar el Nivel 2 se continúa al Nivel 4
-  (`GameManager.ResolvedNextLevelScene` salta los niveles que aún no están en el juego).
+- **Orden:** Nivel 2 → 3 → 4 → 5 (`GameManager.ResolvedNextLevelScene` salta cualquier nivel
+  que no esté en Build Settings).
 
 ## Nivel 5 — La gran manzana (implementado)
 

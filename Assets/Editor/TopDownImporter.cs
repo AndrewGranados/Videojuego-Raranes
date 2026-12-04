@@ -106,6 +106,13 @@ namespace Raranes.EditorTools
                 case "prop_spire": return 100f;
                 case "prop_cave": return 100f;
                 case "prop_goldtree": return 100f;
+                // Nivel 3 — El pantano (SwampArt)
+                case "fx_lilypad":
+                case "fx_lilypad_old": return 75f;
+                case "prop_plant_closed":
+                case "prop_plant_open": return 105f;
+                case "prop_reeds": return 110f;
+                case "prop_hollowlog": return 100f;
                 // Nivel 5 — La gran manzana
                 case "item_bigapple": return 80f;
                 case "prop_bramble": return 100f;

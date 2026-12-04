@@ -57,6 +57,10 @@ namespace Raranes
         public bool IsClimbing => _climb != null;
         /// <summary>True mientras Nico está arriba, en las copas o en las ramas (Ssspencer no sube).</summary>
         public bool IsInCanopy { get; set; }
+        /// <summary>Multiplicador de velocidad del suelo (lodo del pantano). 1 = normal.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>True durante el empujón de una planta carnívora.</summary>
+        public bool IsKnockedBack => _knockTimer > 0f;
 
         public event Action OnCaptured;
         public event Action OnHopped;
@@ -72,6 +76,8 @@ namespace Raranes
         float _climbBob;
 
         bool _hopping, _usedDouble, _ignoringLow;
+        Vector2 _knock;
+        float _knockTimer;
         float _hopTimer, _hopDur, _hopH, _hopStart, _hopCool, _hopBuffer;
 
         Vector3 _visualBase, _visualScaleBase, _shadowScaleBase;
@@ -95,7 +101,7 @@ namespace Raranes
             if (shadow != null) _shadowScaleBase = shadow.localScale;
         }
 
-        bool CanControl => !IsCaptured && _lockCount == 0;
+        bool CanControl => !IsCaptured && _lockCount == 0 && _knockTimer <= 0f;
 
         void Update()
         {
@@ -147,8 +153,16 @@ namespace Raranes
         void FixedUpdate()
         {
             if (IsCaptured) { _rb.linearVelocity = Vector2.zero; return; }
+            if (_knockTimer > 0f)
+            {
+                _knockTimer -= Time.fixedDeltaTime;
+                _rb.linearVelocity = _knock * Mathf.Clamp01(_knockTimer / 0.25f + 0.2f);
+                return;
+            }
 
-            Vector2 target = _move * moveSpeed * (_hopping ? hopSpeedMultiplier : 1f);
+            // En el lodo Nico va lento; brincando se despega un poco (sale más rápido)
+            float slow = _hopping ? Mathf.Lerp(SpeedMultiplier, 1f, 0.5f) : SpeedMultiplier;
+            Vector2 target = _move * moveSpeed * slow * (_hopping ? hopSpeedMultiplier : 1f);
             if (_climb != null)
             {
                 // En la liana: despacio y centrado en el tronco
@@ -258,7 +272,7 @@ namespace Raranes
         void UpdateAnimation()
         {
             if (animator == null) return;
-            if (IsCaptured) { animator.Play("Hurt"); return; }
+            if (IsCaptured || _knockTimer > 0f) { animator.Play("Hurt"); return; }
             if (_hopping) { animator.Play(_hopTimer / Mathf.Max(0.01f, _hopDur) < 0.5f ? "Jump" : "Fall"); return; }
             if (IsHidden && _rb.linearVelocity.sqrMagnitude < 0.05f) { animator.Play("Hide"); return; }
             if (_rb.linearVelocity.sqrMagnitude > 0.05f) { animator.Play("Walk"); return; }
@@ -312,10 +326,25 @@ namespace Raranes
             if (_ignoringLow && !OverlapsAnyLow()) SetIgnoreLow(false);
         }
 
+        /// <summary>
+        /// Empujón (mordida de una planta): Nico sale despedido un instante y queda invulnerable.
+        /// </summary>
+        public void Knockback(Vector2 velocity, float duration = 0.3f, float invulnerable = 1.6f)
+        {
+            _knock = velocity;
+            _knockTimer = duration;
+            _move = Vector2.zero;
+            if (animator != null) animator.Play("Hurt", true);
+            StopInvulnerability();
+            _invulnRoutine = StartCoroutine(InvulnerabilityRoutine(invulnerable));
+        }
+
         public void Respawn(Vector3 position)
         {
             StopInvulnerability();
             Teleport(position);
+            _knockTimer = 0f;
+            SpeedMultiplier = 1f;
             IsCaptured = false;
             IsHidden = false;
             _currentHide = null;

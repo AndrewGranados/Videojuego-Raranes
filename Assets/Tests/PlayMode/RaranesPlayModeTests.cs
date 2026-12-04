@@ -23,6 +23,7 @@ namespace Raranes.Tests
             "Instructions",
             "Level01_ElPequenoBosque",
             "Level02_ElBosqueProfundo",
+            "Level03_ElPantano",
             "Level04_ElTerritorio",
             "Level05_LaGranManzana",
             "LevelComplete",
@@ -307,6 +308,62 @@ namespace Raranes.Tests
             yield return new WaitForSecondsRealtime(1.5f);
             Component current = (Component)amType.GetProperty("Current").GetValue(am);
             Assert.AreEqual(cave, current, "Nico debe estar dentro de la cueva.");
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator Nivel3_El_Pantano_Agua_Lodo_Y_Nenufares()
+        {
+            yield return Load("Level03_ElPantano");
+
+            Component gm = FindGameManager();
+            Assert.IsNotNull(gm, "No existe GameManager.");
+            Assert.AreEqual(3, GetInt(gm, "Lives"), "El Día 3 empieza con 3 vidas.");
+            Assert.AreEqual(3, GetInt(gm, "LevelNumber"));
+            Assert.AreEqual(6, GameObject.Find("Apples").transform.childCount, "El nivel 3 tiene 6 manzanas.");
+
+            // Ssspencer fuera, para probar solo el pantano
+            GameObject snake = GameObject.Find("Ssspencer");
+            Assert.IsNotNull(snake, "No existe Ssspencer.");
+            snake.SetActive(false);
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            Component pc = player.GetComponent("PlayerController");
+            Type pcType = pc.GetType();
+            MethodInfo respawn = pcType.GetMethod("Respawn");
+            PropertyInfo speed = pcType.GetProperty("SpeedMultiplier");
+
+            // El lodo hace lento a Nico
+            respawn.Invoke(pc, new object[] { new Vector3(9f, -1f, 0f) });
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.Less((float)speed.GetValue(pc), 0.99f, "En el lodo Nico camina más lento.");
+            respawn.Invoke(pc, new object[] { new Vector3(0f, -14.1f, 0f) });
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(1f, (float)speed.GetValue(pc), 0.001f, "Fuera del lodo, Nico recupera su velocidad.");
+
+            // Caer al agua cuesta una vida y Nico vuelve a la orilla
+            player.transform.position = new Vector3(1f, -9.5f, 0f);
+            Physics2D.SyncTransforms();
+            yield return new WaitForSecondsRealtime(2.2f);
+            Assert.AreEqual(2, GetInt(gm, "Lives"), "Caer al agua del pantano descuenta una vida.");
+            Assert.Less(player.transform.position.y, -13f, "Nico debe volver a la orilla sur de la laguna.");
+
+            // Los nenúfares viejos se hunden (y dejan de ser suelo seguro)
+            Type padType = Type.GetType("Raranes.SinkingPad, Assembly-CSharp");
+            Object[] pads = Object.FindObjectsByType(padType, FindObjectsSortMode.None);
+            Assert.GreaterOrEqual(pads.Length, 3, "Debe haber nenúfares viejos.");
+            Component pad = (Component)pads[0];
+            padType.GetMethod("SinkNow").Invoke(pad, null);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.IsTrue((bool)padType.GetProperty("IsSunk").GetValue(pad), "El nenúfar viejo debe hundirse.");
+            Assert.IsFalse(pad.GetComponent<Collider2D>().enabled, "Un nenúfar hundido no sostiene a Nico.");
+
+            // Plantas carnívoras y el siguiente nivel
+            Type plantType = Type.GetType("Raranes.BitingPlant, Assembly-CSharp");
+            Assert.GreaterOrEqual(Object.FindObjectsByType(plantType, FindObjectsSortMode.None).Length, 8, "Debe haber plantas carnívoras.");
+            Component lm = (Component)Object.FindFirstObjectByType(Type.GetType("Raranes.LevelManager, Assembly-CSharp"));
+            Assert.AreEqual("Level04_ElTerritorio", (string)lm.GetType().GetField("nextLevelScene").GetValue(lm));
 
             LogAssert.NoUnexpectedReceived();
         }
