@@ -9,7 +9,7 @@ está enferma. Cada nivel es un día: Nico va cada vez más lejos y el bosque ca
 - **Género:** aventura 2D en vista superior: exploración libre, brincos, recolección y evasión.
 - **Diseño de los 5 niveles:** [`docs/DISENO_NIVELES.md`](docs/DISENO_NIVELES.md).
 - **Estado:** los **5 niveles jugables** (menú, intro, instrucciones, selector de niveles,
-  nivel completado y game over). **101/101** comprobaciones automáticas y **13/13** pruebas
+  nivel completado y game over). **101/101** comprobaciones automáticas y **14/14** pruebas
   PlayMode.
 - **Documentación general del proyecto** (qué es, historia, mecánicas, tecnología,
   arquitectura, pruebas): [`docs/DOCUMENTACION_PROYECTO.md`](docs/DOCUMENTACION_PROYECTO.md).

@@ -18,21 +18,25 @@ import math, sys
 
 WMIN = (-26.0, -24.0); WMAX = (26.0, 55.0)
 F1 = 12.6; F2 = 32.6
-SINGLE = 2.45; DOUBLE = 3.7
+# Brincos cómodos y en línea recta (las esquinas en diagonal casi no se pueden atinar):
+# brinco simple ≤ 2.0 u, doble brinco 2.2 – 2.7 u, y las dos superficies se traslapan ≥ 1.0 u
+# en el otro eje. (Alcance real: brinco 2.75 u, doble brinco 3.6 u.)
+SINGLE = 2.0; DOUBLE = 2.7; MIN_OVERLAP = 1.0
 
 DECKS = [  # (nombre, x, y, w, h, piso)
     ("Rama oeste (liana)", -18.0, 16.0, 3.6, 2.8, 1),
-    ("Rama W2", -18.0, 21.6, 3.0, 2.6, 1),
+    ("Rama W2", -18.0, 21.0, 3.0, 2.6, 1),            # ↑ doble brinco 2.6
     ("Rama central (liana)", 0.0, 16.0, 3.6, 2.8, 1),
-    ("Rama C2", -3.0, 20.6, 2.4, 2.4, 1),
-    ("Tronco dorado", -8.0, 24.0, 6.0, 4.0, 1),
+    ("Rama C2", -1.9, 20.0, 2.6, 2.6, 1),             # ↑ brinco 1.3
+    ("Tronco dorado", -8.0, 23.0, 6.0, 6.0, 1),       # ← brinco 1.8 desde C2
     ("Rama este", 6.4, 16.0, 3.0, 2.6, 1),
-    ("Rama del corazón", 6.4, 21.4, 2.4, 2.4, 1),
+    ("Rama del corazón", 6.4, 21.1, 2.4, 2.4, 1),     # ↑ doble brinco 2.6
     ("Copa K (llegada)", -8.0, 34.9, 4.0, 3.0, 2),
-    ("Copa L", -2.6, 37.6, 2.6, 2.6, 2),
-    ("Copa M", 3.0, 40.0, 2.6, 2.6, 2),
-    ("Copa N", -2.0, 44.6, 2.6, 2.6, 2),
-    ("La rama de la Gran Manzana", 3.4, 50.2, 4.4, 3.6, 2),
+    ("Copa L", -3.1, 34.9, 2.6, 2.6, 2),              # → brinco 1.6
+    ("Copa M", -3.1, 40.1, 2.6, 2.6, 2),              # ↑ doble brinco 2.6
+    ("Copa N", 2.1, 40.1, 2.6, 2.6, 2),               # → doble brinco 2.6
+    ("Copa O", 2.1, 45.3, 2.6, 2.6, 2),               # ↑ doble brinco 2.6
+    ("La rama de la Gran Manzana", 3.4, 50.2, 4.4, 3.6, 2),  # ↑ brinco 1.8
 ]
 BRIDGES = [  # (nombre, x, y, w, h, horizontal, piso)
     ("Puente dorado W2-tronco", -13.75, 22.4, 5.5, 1.2, True, 1),
@@ -66,7 +70,7 @@ LOWS = [  # (sprite, x, y, w, h)
 SNAKE_HOLES = [(-12.0, -1.0), (-2.0, -1.2), (-22.0, 5.8), (-6.0, 6.4), (0.0, -7.0), (-17.0, -8.0)]
 HIDES = [(-5.0, -13.0), (-18.0, -11.0), (-10.0, -6.6), (-22.0, -1.0), (-14.0, 4.2), (-3.0, 4.0), (3.0, 7.0), (-24.0, 9.0)]
 HOME = (0.0, -18.4); SPAWN = (0.0, -20.1)
-HEART = (6.4, 21.6)
+HEART = (6.4, 21.3)
 GREAT_APPLE = (3.4, 50.6)
 PATHS = [
     [(0, -16.2), (0, -12.4), (-6, -10.4), (-12, -8.6), (-15.5, -6.0)],
@@ -106,10 +110,15 @@ GATE = (6.4, -15.5, 0.8, 3.0)   # zarza que cierra el camino hasta la fase 2
 
 
 def gap(a, b):
+    """Hueco en línea recta entre dos superficies; None si solo se tocan en diagonal o se traslapan poco."""
     ax0, ay0, ax1, ay1 = a[1] - a[3] / 2, a[2] - a[4] / 2, a[1] + a[3] / 2, a[2] + a[4] / 2
     bx0, by0, bx1, by1 = b[1] - b[3] / 2, b[2] - b[4] / 2, b[1] + b[3] / 2, b[2] + b[4] / 2
     dx = max(0, max(ax0, bx0) - min(ax1, bx1)); dy = max(0, max(ay0, by0) - min(ay1, by1))
-    return math.hypot(dx, dy)
+    ox = min(ax1, bx1) - max(ax0, bx0); oy = min(ay1, by1) - max(ay0, by0)
+    if dx > 0 and dy > 0: return None                       # solo en diagonal
+    if dx > 0: return dx if oy >= MIN_OVERLAP else None     # brinco horizontal
+    if dy > 0: return dy if ox >= MIN_OVERLAP else None     # brinco vertical
+    return 0.0
 
 def inside(p, r, m=0.0):
     return abs(p[0] - r[1]) <= r[3] / 2 - m and abs(p[1] - r[2]) <= r[4] / 2 - m
@@ -128,11 +137,11 @@ def check():
         for j in range(i + 1, len(surf)):
             a, b = surf[i], surf[j]
             g = gap(a, b)
-            if g > DOUBLE + 0.5: continue
+            if g is None or g > DOUBLE + 1.0: continue
             kind = "camina" if g <= 0.05 else "brinco" if g <= SINGLE else "DOBLE" if g <= DOUBLE else "LEJOS"
             if kind != "LEJOS": edges[a[0]].add(b[0]); edges[b[0]].add(a[0])
             if g > 0.05:
-                amb = "  <-- AMBIGUO" if SINGLE < g < 2.8 else ""
+                amb = "  <-- AMBIGUO" if SINGLE < g < 2.2 else ""
                 print(f"  {a[0]:30s} → {b[0]:30s} {g:4.2f}  {kind}{amb}")
                 if amb: ok = False
     seen = set(); stack = ["Liana oeste", "Liana central"]

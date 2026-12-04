@@ -269,7 +269,7 @@ Capturas de todas las pantallas en [`docs/capturas/`](capturas/).
 | Verificación | Qué revisa | Resultado actual |
 | --- | --- | --- |
 | **Validación automática** (`ValidationRunner`) | Escenas y Build Settings, capas de dibujo, prefabs, sprites y audio, componentes de Nico y Ssspencer, contenido y conexiones de cada nivel (manzanas, vidas, siguiente nivel), que nada importante quede en el agua o dentro de paredes, que el agua se pueda cruzar, que la huida del Día 5 tenga salida, física del brinco y el selector de niveles | **101/101** ([informe](VALIDACION_AUTOMATICA.md)) |
-| **Pruebas PlayMode** | Cargan las escenas reales y juegan: flujo de menús, captura y reaparición, game over y reintento, victoria, contenido de cada nivel, agua/lodo/nenúfares del pantano, ciclo de Ssspencer en el Día 4, frenesí del Día 5, selector de niveles | **13/13** ([detalle](PRUEBAS_PLAYMODE.md)) |
+| **Pruebas PlayMode** | Cargan las escenas reales y juegan: flujo de menús, captura y reaparición, game over y reintento, victoria, contenido de cada nivel, agua/lodo/nenúfares del pantano, ciclo de Ssspencer en el Día 4, frenesí del Día 5, selector de niveles | **14/14** ([detalle](PRUEBAS_PLAYMODE.md)) |
 | **Revisión de mapas** (`tools/layout_level*.py`) | Que cada hueco se pueda brincar (brinco ≤ 2.45 u, doble brinco 2.8–3.6 u) y que las manzanas sean alcanzables | OK en los 4 trazados |
 | **Capturas** | Renderizado de cada pantalla y zona para revisión visual | 28 capturas |
 

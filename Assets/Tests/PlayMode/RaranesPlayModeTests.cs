@@ -437,6 +437,81 @@ namespace Raranes.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        // Un brinco del recorrido: desde dónde (parado), hacia dónde, si es doble (y cuándo el 2.º Espacio) y a qué rama llega
+        struct Hop
+        {
+            public Vector2 from, dir; public bool twice; public float secondPress; public string target;
+            public Hop(float x, float y, Vector2 d, string t, bool dbl = false, float second = 0.06f)
+            { from = new Vector2(x, y); dir = d; target = t; twice = dbl; secondPress = second; }
+        }
+
+        [UnityTest]
+        public IEnumerator Nivel5_Se_Puede_Subir_Brincando_Hasta_La_Gran_Manzana()
+        {
+            yield return Load("Level05_LaGranManzana");
+            GameObject snake = GameObject.Find("Ssspencer");
+            if (snake != null) snake.SetActive(false);
+            Component gm = FindGameManager();
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            Component pc = player.GetComponent("PlayerController");
+            Type pcType = pc.GetType();
+            MethodInfo teleport = pcType.GetMethod("Teleport");
+            FieldInfo testMove = pcType.GetField("TestMove");
+            FieldInfo testJump = pcType.GetField("TestJumpPressed");
+            Type deckType = Type.GetType("Raranes.CanopyDeck, Assembly-CSharp");
+
+            // Todo el camino de arriba, con cada brinco desde parado a 0.3 u del borde
+            // (los dobles, unos con "Espacio x2" rápido y otros en lo más alto)
+            var route = new[]
+            {
+                new Hop(-18f, 17.1f, Vector2.up, "Rama W2", true, 0.25f),
+                new Hop(-1.2f, 17.1f, Vector2.up, "Rama C2"),
+                new Hop(-2.9f, 20.7f, Vector2.left, "Tronco dorado"),
+                new Hop(6.4f, 17.0f, Vector2.up, "Rama del corazón", true, 0.06f),
+                new Hop(-6.3f, 34.9f, Vector2.right, "Copa L"),
+                new Hop(-3.1f, 35.9f, Vector2.up, "Copa M", true, 0.06f),
+                new Hop(-2.1f, 40.1f, Vector2.right, "Copa N", true, 0.25f),
+                new Hop(2.1f, 41.1f, Vector2.up, "Copa O", true, 0.06f),
+                new Hop(2.1f, 46.3f, Vector2.up, "La rama de la Gran Manzana"),
+            };
+            try
+            {
+                foreach (var h in route)
+                {
+                    int lives = GetInt(gm, "Lives");
+                    teleport.Invoke(pc, new object[] { (Vector3)h.from });
+                    yield return new WaitForSecondsRealtime(0.25f);
+                    testMove.SetValue(null, (Vector2?)h.dir);
+                    testJump.SetValue(null, true);
+                    float air = 0.5f;
+                    if (h.twice)
+                    {
+                        yield return new WaitForSecondsRealtime(h.secondPress);
+                        testJump.SetValue(null, true);
+                        air = Mathf.Max(0.5f, h.secondPress + 0.4f);
+                        if (h.secondPress < 0.25f) air = 0.65f;
+                        air -= h.secondPress;
+                    }
+                    yield return new WaitForSecondsRealtime(air + 0.02f);
+                    testMove.SetValue(null, (Vector2?)Vector2.zero);
+                    yield return new WaitForSecondsRealtime(0.4f);
+
+                    Assert.GreaterOrEqual(GetInt(gm, "Lives"), lives, $"Nico cayó al brincar hacia {h.target}.");
+                    string on = "";
+                    foreach (var c in Physics2D.OverlapPointAll(player.transform.position))
+                        if (c.GetComponent(deckType) != null) on += c.name + " ";
+                    StringAssert.Contains(h.target, on, $"Nico debe llegar a {h.target} (está sobre: {on}).");
+                }
+            }
+            finally
+            {
+                testMove.SetValue(null, null);
+                testJump.SetValue(null, false);
+            }
+            LogAssert.NoUnexpectedReceived();
+        }
+
         [UnityTest]
         public IEnumerator Selector_De_Niveles_Lleva_Directo_Al_Nivel_5()
         {

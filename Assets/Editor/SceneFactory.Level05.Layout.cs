@@ -10,7 +10,7 @@ namespace Raranes.EditorTools
         static readonly Vector2 L5WorldMax = new Vector2(26.00f, 55.00f);
         static readonly Vector2 L5Home = new Vector2(0.00f, -18.40f);
         static readonly Vector2 L5Spawn = new Vector2(0.00f, -20.10f);
-        static readonly Vector2 L5Heart = new Vector2(6.40f, 21.60f);
+        static readonly Vector2 L5Heart = new Vector2(6.40f, 21.30f);
         static readonly Vector2 L5GreatApple = new Vector2(3.40f, 50.60f);
         static readonly Vector2 L5EscapeStart = new Vector2(19.50f, 7.00f);
         static readonly Vector2 L5FrenzyHole = new Vector2(19.50f, 10.60f);
@@ -29,16 +29,17 @@ namespace Raranes.EditorTools
         static readonly L2Rect[] L5Decks =
         {
             new L2Rect("Rama oeste (liana)", -18.00f, 16.00f, 3.60f, 2.80f, 1),
-            new L2Rect("Rama W2", -18.00f, 21.60f, 3.00f, 2.60f, 1),
+            new L2Rect("Rama W2", -18.00f, 21.00f, 3.00f, 2.60f, 1),
             new L2Rect("Rama central (liana)", 0.00f, 16.00f, 3.60f, 2.80f, 1),
-            new L2Rect("Rama C2", -3.00f, 20.60f, 2.40f, 2.40f, 1),
-            new L2Rect("Tronco dorado", -8.00f, 24.00f, 6.00f, 4.00f, 1),
+            new L2Rect("Rama C2", -1.90f, 20.00f, 2.60f, 2.60f, 1),
+            new L2Rect("Tronco dorado", -8.00f, 23.00f, 6.00f, 6.00f, 1),
             new L2Rect("Rama este", 6.40f, 16.00f, 3.00f, 2.60f, 1),
-            new L2Rect("Rama del corazón", 6.40f, 21.40f, 2.40f, 2.40f, 1),
+            new L2Rect("Rama del corazón", 6.40f, 21.10f, 2.40f, 2.40f, 1),
             new L2Rect("Copa K (llegada)", -8.00f, 34.90f, 4.00f, 3.00f, 2),
-            new L2Rect("Copa L", -2.60f, 37.60f, 2.60f, 2.60f, 2),
-            new L2Rect("Copa M", 3.00f, 40.00f, 2.60f, 2.60f, 2),
-            new L2Rect("Copa N", -2.00f, 44.60f, 2.60f, 2.60f, 2),
+            new L2Rect("Copa L", -3.10f, 34.90f, 2.60f, 2.60f, 2),
+            new L2Rect("Copa M", -3.10f, 40.10f, 2.60f, 2.60f, 2),
+            new L2Rect("Copa N", 2.10f, 40.10f, 2.60f, 2.60f, 2),
+            new L2Rect("Copa O", 2.10f, 45.30f, 2.60f, 2.60f, 2),
             new L2Rect("La rama de la Gran Manzana", 3.40f, 50.20f, 4.40f, 3.60f, 2),
         };
         static readonly L2Rect[] L5Bridges =
