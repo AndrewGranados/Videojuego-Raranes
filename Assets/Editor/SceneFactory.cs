@@ -14,7 +14,7 @@ namespace Raranes.EditorTools
     /// Construye las seis escenas del juego con su UI, camara, nivel y conexiones.
     /// Toda la UI usa uGUI legacy y la fuente integrada del editor.
     /// </summary>
-    public static class SceneFactory
+    public static partial class SceneFactory
     {
         const string ScenesDir = "Assets/Scenes";
 
@@ -32,6 +32,7 @@ namespace Raranes.EditorTools
             BuildIntro();
             BuildInstructions();
             BuildLevel01();
+            BuildLevel02();
             BuildLevelComplete();
             BuildGameOver();
 
@@ -54,10 +55,10 @@ namespace Raranes.EditorTools
             AddBottomStrip(canvas.transform, "ForestFar", S("Assets/Art/Backgrounds/ForestFar.png"), 220f);
             AddBottomStrip(canvas.transform, "ForestMid", S("Assets/Art/Backgrounds/ForestMid.png"), 200f);
 
-            AddSpriteImage(canvas.transform, "Nico", Sheet("Assets/Art/Characters/Nico.png", "Idle0"),
-                new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(170f, 30f), new Vector2(112f, 134f));
-            AddSpriteImage(canvas.transform, "Raranes", Sheet("Assets/Art/Characters/Raranes.png", "Idle0"),
-                new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-170f, 26f), new Vector2(96f, 96f));
+            AddSpriteImage(canvas.transform, "Nico", AssetFactory.Char("Nico", "nico_run_0"),
+                new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(180f, 24f), new Vector2(160f, 190f));
+            AddSpriteImage(canvas.transform, "Raranes", AssetFactory.Char("Raranes", "raranes_sick_0"),
+                new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-180f, 22f), new Vector2(180f, 190f));
 
             Text title = AddText(canvas.transform, "Title", "Raranes", 104, TextAnchor.MiddleCenter, CreamBright);
             Box(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -64f), new Vector2(900f, 120f));
@@ -68,6 +69,7 @@ namespace Raranes.EditorTools
             Box(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -172f), new Vector2(900f, 56f));
             AddOutline(subtitle);
 
+            Button cont = AddButton(canvas.transform, "ContinueButton", "Continuar: Día 2", Center, Center, new Vector2(0f, 98f), new Vector2(380f, 66f), 30);
             Button play = AddButton(canvas.transform, "PlayButton", "Jugar", Center, Center, new Vector2(0f, 20f), new Vector2(380f, 66f), 32);
             Button instructions = AddButton(canvas.transform, "InstructionsButton", "Instrucciones", Center, Center, new Vector2(0f, -58f), new Vector2(380f, 66f), 30);
             Button options = AddButton(canvas.transform, "OptionsButton", "Opciones", Center, Center, new Vector2(0f, -136f), new Vector2(380f, 66f), 30);
@@ -79,12 +81,12 @@ namespace Raranes.EditorTools
             Image instrBox = AddPanelBox(instrRoot.transform, new Vector2(840f, 540f));
             AddPanelTitle(instrBox.transform, "Cómo jugar", 205f);
             Text instrBody = AddText(instrBox.transform, "Body",
-                "Muévete: A / D o flechas izquierda y derecha\n" +
-                "Salta: W, flecha arriba o Espacio\n" +
-                "Pausa: Esc\n\n" +
-                "Consigue 3 manzanas y vuelve al refugio.\n" +
-                "Si Ssspencer te ve, perseguirá a Nico.\n" +
-                "Escóndete dentro de los arbustos oscuros para pasar desapercibido.",
+                "Muévete: WASD o flechas (8 direcciones)\n" +
+                "Brinca: Espacio (troncos, piedras y huecos)\n" +
+                "Entrar / interactuar: E      Pausa: Esc\n\n" +
+                "Explora el bosque en cualquier dirección: 3 manzanas\n" +
+                "y vuelve al refugio. La flecha de arriba te guía.\n" +
+                "Escóndete en los arbustos si Ssspencer te ve.",
                 26, TextAnchor.UpperLeft, Cream);
             Box(instrBody.rectTransform, Center, Center, new Vector2(0f, 30f), new Vector2(720f, 300f));
             Button closeInstr = AddButton(instrBox.transform, "Close", "Cerrar", Center, Center, new Vector2(0f, -205f), new Vector2(280f, 60f), 28);
@@ -105,9 +107,11 @@ namespace Raranes.EditorTools
             Text credBody = AddText(credBox.transform, "Body",
                 "Raranes: El último bocado\n\n" +
                 "Concepto original: proyecto académico UTTT\n" +
-                "Programación, arte pixel y audio: generados para este proyecto\n" +
+                "Equipo: Alberto Yael Zongua Hernández, Aleks Andrew García Granados,\n" +
+                "Diego López Espinoza\n" +
+                "Personajes ilustrados, mundo abierto, música y efectos: hechos para este proyecto\n" +
                 "Motor: Unity 2D\n\n" +
-                "Niveles 2 a 5: en preparación",
+                "Niveles 1 y 2 jugables · Niveles 3 a 5: en desarrollo",
                 26, TextAnchor.UpperCenter, Cream);
             Box(credBody.rectTransform, Center, Center, new Vector2(0f, 20f), new Vector2(720f, 290f));
             Button closeCred = AddButton(credBox.transform, "Close", "Cerrar", Center, Center, new Vector2(0f, -195f), new Vector2(280f, 60f), 28);
@@ -118,6 +122,7 @@ namespace Raranes.EditorTools
 
             MainMenuUI ui = canvas.gameObject.AddComponent<MainMenuUI>();
             ui.playButton = play;
+            ui.continueButton = cont;
             ui.instructionsButton = instructions;
             ui.optionsButton = options;
             ui.creditsButton = credits;
@@ -156,9 +161,9 @@ namespace Raranes.EditorTools
             Box(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(820f, 50f));
             AddOutline(title);
 
-            Sprite nico = Sheet("Assets/Art/Characters/Nico.png", "Idle0");
-            Sprite raranes = Sheet("Assets/Art/Characters/Raranes.png", "Idle0");
-            Sprite snake = Sheet("Assets/Art/Characters/Ssspencer.png", "Patrol0");
+            Sprite nico = AssetFactory.Char("Nico", "nico_run_0");
+            Sprite raranes = AssetFactory.Char("Raranes", "raranes_sick_1");
+            Sprite snake = AssetFactory.Char("Ssspencer", "snake_patrol_0");
 
             Image panel = AddImage(canvas.transform, "DialoguePanel", S("Assets/Art/UI/Panel.png"), Color.white);
             Box(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(1160f, 252f));
@@ -219,15 +224,16 @@ namespace Raranes.EditorTools
             AddPanelTitle(panel.transform, "Cómo jugar", 215f);
 
             Text body = AddText(panel.transform, "Body",
-                "Muévete: A / D o flechas izquierda y derecha\n" +
-                "Salta: W, flecha arriba o Espacio\n" +
-                "Pausa: Esc\n\n" +
-                "Objetivo: consigue 3 manzanas y vuelve al refugio.\n\n" +
-                "Ssspencer patrulla el bosque. Si te ve, te perseguirá.\n" +
-                "Escóndete en los arbustos oscuros para que pierda tu rastro.\n" +
-                "Si te atrapa, perderás una vida y las manzanas se dispersarán.",
-                27, TextAnchor.UpperLeft, Cream);
-            Box(body.rectTransform, Center, Center, new Vector2(0f, 35f), new Vector2(780f, 330f));
+                "Muévete: WASD o flechas   ·   Brinca: Espacio   ·   Entrar: E   ·   Pausa: Esc\n\n" +
+                "El refugio está al centro del bosque. Ve a donde quieras:\n" +
+                "el prado al oeste, las copas de los árboles al norte\n" +
+                "y el árbol de Ssspencer al este. Hay una manzana en cada lugar.\n" +
+                "La flecha de arriba señala la más cercana; con 3/3, el refugio.\n\n" +
+                "Tienes 3 vidas. Pierdes una si Ssspencer te atrapa o si caes\n" +
+                "de las copas; tus manzanas se quedan contigo. Sin vidas, se reinicia.\n" +
+                "Dicen que cerca del refugio hay una madriguera secreta...",
+                23, TextAnchor.UpperLeft, Cream);
+            Box(body.rectTransform, Center, Center, new Vector2(0f, 30f), new Vector2(840f, 350f));
 
             Text context = AddText(panel.transform, "Context", "", 24, TextAnchor.MiddleCenter, Gold);
             Box(context.rectTransform, Center, Center, new Vector2(0f, -145f), new Vector2(780f, 40f));
@@ -249,118 +255,19 @@ namespace Raranes.EditorTools
 
         static void BuildLevel01()
         {
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            AddGameSystems();
-            AddMusicCue("Assets/Audio/Music/ForestMusic.wav");
-            Camera cam = CreateCamera(new Color(0.28f, 0.45f, 0.58f), 5.5f, new Vector3(9.78f, 4.2f, -10f));
-
-            GameObject world = new GameObject("World");
-
-            CreateParallax(world.transform, "Sky", "Assets/Art/Backgrounds/SkyLevel.png",
-                new Vector3(24f, 4.5f, 10f), RaranesBuilder.SortingBackground, -100, 0.15f, 0.05f, new Vector3(1.1f, 1f, 1f));
-            CreateParallax(world.transform, "ForestFar", "Assets/Art/Backgrounds/ForestFar.png",
-                new Vector3(24f, 2.7f, 9f), RaranesBuilder.SortingBackground, -90, 0.35f, 0.12f, new Vector3(2.2f, 1.4f, 1f));
-            CreateParallax(world.transform, "ForestMid", "Assets/Art/Backgrounds/ForestMid.png",
-                new Vector3(24f, 2.1f, 8f), RaranesBuilder.SortingMidground, -80, 0.6f, 0.2f, new Vector3(1.8f, 1.4f, 1f));
-
-            // Suelo continuo por segmentos (top y = 0).
-            CreateGround(world.transform, 7f, 0f, 14f, 6f, "GroundA");
-            CreateGround(world.transform, 23f, 0f, 14f, 6f, "GroundB");
-            CreateGround(world.transform, 40.5f, 0f, 15f, 6f, "GroundC");
-            CreateGround(world.transform, 54f, 0f, 12f, 6f, "GroundD");
-
-            // Profundidad visible en las dos grietas del nivel.
-            CreateDecor(world.transform, "RavineA", "Assets/Art/Environment/Ravine.png", new Vector3(15f, 0f, 0f), RaranesBuilder.SortingWorld, -5, 1f);
-            CreateDecor(world.transform, "RavineB", "Assets/Art/Environment/Ravine.png", new Vector3(31.5f, 0f, 0f), RaranesBuilder.SortingWorld, -5, 1f);
-
-            CreatePlatform(world.transform, 24f, 2f, 5f, "Platform1");
-            CreatePlatform(world.transform, 37f, 1.5f, 4f, "Platform2");
-            CreatePlatform(world.transform, 41f, 3f, 4f, "Platform3");
-            CreatePlatform(world.transform, 45f, 1.5f, 4f, "Platform4");
-
-            CreateWall(world.transform, -0.5f, 4f, 1f, 24f);
-            CreateWall(world.transform, 60.5f, 4f, 1f, 24f);
-
-            // Decoracion (sin colision, detras de personajes).
-            CreateDecor(world.transform, "Tree1", "Assets/Art/Environment/Tree.png", new Vector3(0.6f, 0f, 0f), RaranesBuilder.SortingWorld, -20, 0.95f);
-            CreateDecor(world.transform, "Tree2", "Assets/Art/Environment/Tree.png", new Vector3(13.4f, 0f, 0f), RaranesBuilder.SortingWorld, -20, 0.85f);
-            CreateDecor(world.transform, "Tree3", "Assets/Art/Environment/Tree.png", new Vector3(34.8f, 0f, 0f), RaranesBuilder.SortingWorld, -20, 0.95f);
-            CreateDecor(world.transform, "Tree4", "Assets/Art/Environment/Tree.png", new Vector3(49.4f, 0f, 0f), RaranesBuilder.SortingWorld, -20, 0.85f);
-            CreateDecor(world.transform, "Tree5", "Assets/Art/Environment/Tree.png", new Vector3(59.2f, 0f, 0f), RaranesBuilder.SortingWorld, -20, 0.95f);
-            CreateDecor(world.transform, "Bush1", "Assets/Art/Environment/Bush.png", new Vector3(11f, 0f, 0f), RaranesBuilder.SortingProps, 3, 1f);
-            CreateDecor(world.transform, "Bush2", "Assets/Art/Environment/Bush.png", new Vector3(38.8f, 0f, 0f), RaranesBuilder.SortingProps, 3, 0.9f);
-            CreateDecor(world.transform, "Rock1", "Assets/Art/Environment/Rock.png", new Vector3(7f, 0f, 0f), RaranesBuilder.SortingProps, 3, 1f);
-            CreateDecor(world.transform, "Rock2", "Assets/Art/Environment/Rock.png", new Vector3(52f, 0f, 0f), RaranesBuilder.SortingProps, 3, 1.1f);
-            CreateDecor(world.transform, "Log1", "Assets/Art/Environment/Log.png", new Vector3(27f, 0f, 0f), RaranesBuilder.SortingProps, 3, 1f);
-            CreateDecor(world.transform, "Log2", "Assets/Art/Environment/Log.png", new Vector3(46f, 0f, 0f), RaranesBuilder.SortingProps, 3, 1f);
-
-            // Refugio (inicio y meta).
-            GameObject shelter = InstantiatePrefab("Assets/Prefabs/Environment/Refugio.prefab", new Vector3(2f, 0f, 0f), world.transform);
-            ShelterZone shelterZone = shelter.GetComponent<ShelterZone>();
-
-            // Punto de aparicion y jugador.
-            GameObject spawn = new GameObject("SpawnPoint");
-            spawn.transform.SetParent(world.transform, false);
-            spawn.transform.position = new Vector3(4f, 0.1f, 0f);
-
-            GameObject player = InstantiatePrefab("Assets/Prefabs/Characters/Nico.prefab", new Vector3(4f, 0.1f, 0f), world.transform);
-            PlayerController pc = player.GetComponent<PlayerController>();
-            pc.spawnPoint = spawn.transform;
-
-            // Enemigo.
-            GameObject enemy = InstantiatePrefab("Assets/Prefabs/Enemies/Ssspencer.prefab", new Vector3(23f, 0.1f, 0f), world.transform);
-            EnemyAI ai = enemy.GetComponent<EnemyAI>();
-            ai.player = player.transform;
-
-            // Manzanas.
-            GameObject applesRoot = new GameObject("Apples");
-            applesRoot.transform.SetParent(world.transform, false);
-            CreateApple(applesRoot.transform, new Vector3(9f, 0.65f, 0f));
-            CreateApple(applesRoot.transform, new Vector3(24f, 2.65f, 0f));
-            CreateApple(applesRoot.transform, new Vector3(41f, 3.65f, 0f));
-
-            // Escondites.
-            GameObject hidesRoot = new GameObject("HideSpots");
-            hidesRoot.transform.SetParent(world.transform, false);
-            InstantiatePrefab("Assets/Prefabs/Environment/Escondite.prefab", new Vector3(19.5f, 0f, 0f), hidesRoot.transform);
-            InstantiatePrefab("Assets/Prefabs/Environment/Escondite.prefab", new Vector3(44.5f, 0f, 0f), hidesRoot.transform);
-
-            // Camara que sigue a Nico.
-            CameraFollow2D follow = cam.gameObject.AddComponent<CameraFollow2D>();
-            follow.target = player.transform;
-            follow.smoothTime = 0.16f;
-            follow.offset = new Vector2(0f, 1.8f);
-            follow.useBounds = true;
-            follow.minX = 9.78f;
-            follow.maxX = 50.22f;
-            follow.minY = 4.2f;
-            follow.maxY = 5.0f;
-            follow.pixelSnap = true;
-            follow.pixelsPerUnit = PixelArt.HD;
-
-            // HUD, pausa y nivel.
-            Canvas canvas = CreateCanvas("LevelCanvas", 10);
-            BuildLevelHud(canvas, out UIManager ui, out PauseManager pause);
-            pause.gameObject.SetActive(true);
-
-            GameObject lmGo = new GameObject("LevelManager");
-            LevelManager lm = lmGo.AddComponent<LevelManager>();
-            lm.levelNumber = 1;
-            lm.levelDisplayName = "El pequeño bosque";
-            lm.applesRequired = 3;
-            lm.killY = -12f;
-            lm.player = pc;
-            lm.enemy = ai;
-            lm.ui = ui;
-            lm.spawnPoint = spawn.transform;
-            shelterZone.level = lm;
-
-            SaveScene(scene, "Level01_ElPequenoBosque");
+            // Vista superior, mundo abierto: ver SceneFactory.Level01.cs
+            BuildLevel01TopDown();
         }
 
         static void BuildLevelHud(Canvas canvas, out UIManager ui, out PauseManager pause)
         {
             Transform root = canvas.transform;
+
+            // Luz del día (mañana → tarde dorada al juntar manzanas)
+            Image tint = AddImage(root, "LuzDelDia", S("Assets/Art/UI/White.png"), new Color(1f, 0.95f, 0.75f, 0f));
+            Stretch(tint.rectTransform, 0f, 0f, 0f, 0f);
+            tint.raycastTarget = false;
+            canvas.gameObject.AddComponent<DayTint>().overlay = tint;
 
             Text levelText = AddText(root, "LevelText", "Nivel 1 — El pequeño bosque", 28, TextAnchor.MiddleLeft, CreamBright);
             Box(levelText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -18f), new Vector2(820f, 38f));
@@ -372,7 +279,7 @@ namespace Raranes.EditorTools
             Box(objectiveText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -94f), new Vector2(860f, 32f));
 
             Sprite heartSprite = S("Assets/Art/Items/Heart.png");
-            Image[] hearts = new Image[3];
+            Image[] hearts = new Image[4]; // el 4.º es el corazón extra de la madriguera
             for (int i = 0; i < hearts.Length; i++)
             {
                 Image heart = AddImage(root, "Heart" + i, heartSprite, Color.white);
@@ -397,8 +304,31 @@ namespace Raranes.EditorTools
             Text msgText = AddText(msgRoot, "Text", "", 26, TextAnchor.MiddleCenter, CreamBright);
             Stretch(msgText.rectTransform, 20f, 8f, 20f, 8f);
 
-            Text hint = AddText(root, "PauseHint", "Esc: pausa", 20, TextAnchor.MiddleRight, Cream);
-            Box(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 18f), new Vector2(240f, 30f));
+            Text hint = AddText(root, "PauseHint", "WASD: moverse  ·  Espacio: brincar  ·  E: entrar  ·  Esc: pausa", 18, TextAnchor.MiddleRight, Cream);
+            Box(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 18f), new Vector2(760f, 30f));
+
+            // Aviso de acción (por ejemplo "E: entrar a la madriguera")
+            Text prompt = AddText(root, "Prompt", "", 26, TextAnchor.MiddleCenter, CreamBright);
+            Box(prompt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 210f), new Vector2(700f, 40f));
+            prompt.fontStyle = FontStyle.Bold;
+            AddOutline(prompt);
+            prompt.enabled = false;
+
+            // Flecha guía (manzana más cercana / refugio)
+            RectTransform arrowRoot = NewRect("ObjectiveArrow", root);
+            Box(arrowRoot, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(220f, 110f));
+            CanvasGroup arrowGroup = arrowRoot.gameObject.AddComponent<CanvasGroup>();
+            arrowGroup.interactable = false; arrowGroup.blocksRaycasts = false;
+            Image arrowImg = AddImage(arrowRoot, "Arrow", S("Assets/Art/TopDown/ui_arrow.png"), Color.white);
+            Box(arrowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -34f), new Vector2(56f, 56f));
+            arrowImg.raycastTarget = false;
+            Text arrowLabel = AddText(arrowRoot, "Label", "Manzana", 20, TextAnchor.MiddleCenter, CreamBright);
+            Box(arrowLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -66f), new Vector2(220f, 30f));
+            AddOutline(arrowLabel);
+            ObjectiveArrow oa = arrowRoot.gameObject.AddComponent<ObjectiveArrow>();
+            oa.arrow = arrowImg.rectTransform;
+            oa.label = arrowLabel;
+            oa.group = arrowGroup;
 
             AddOutline(levelText);
             AddOutline(applesText);
@@ -420,6 +350,7 @@ namespace Raranes.EditorTools
             ui.messageText = msgText;
             ui.hearts = hearts;
             ui.messageGroup = cg;
+            ui.promptText = prompt;
 
             pause = canvas.gameObject.AddComponent<PauseManager>();
             pause.pausePanel = pauseRoot;
@@ -438,43 +369,111 @@ namespace Raranes.EditorTools
             AddMusicCue("Assets/Audio/Music/VictoryMusic.wav");
 
             Canvas canvas = CreateCanvas("CompleteCanvas", 10);
-            AddFullscreenImage(canvas.transform, "Sky", S("Assets/Art/Backgrounds/Sky.png"), Color.white);
-            AddBottomStrip(canvas.transform, "ForestFar", S("Assets/Art/Backgrounds/ForestFar.png"), 240f);
-            AddBottomStrip(canvas.transform, "ForestMid", S("Assets/Art/Backgrounds/ForestMid.png"), 220f);
+            // Atardecer: Nico volvió antes de que anocheciera
+            AddFullscreenImage(canvas.transform, "Sky", S("Assets/Art/Backgrounds/Sky.png"), new Color(1f, 0.78f, 0.62f, 1f));
+            AddBottomStrip(canvas.transform, "ForestFar", S("Assets/Art/Backgrounds/ForestFar.png"), 240f).color = new Color(0.85f, 0.7f, 0.62f, 1f);
+            AddBottomStrip(canvas.transform, "ForestMid", S("Assets/Art/Backgrounds/ForestMid.png"), 220f).color = new Color(0.8f, 0.66f, 0.58f, 1f);
 
-            AddSpriteImage(canvas.transform, "Raranes", Sheet("Assets/Art/Characters/Raranes.png", "Recover"),
-                new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-150f, 24f), new Vector2(128f, 128f));
+            AddSpriteImage(canvas.transform, "Raranes", AssetFactory.Char("Raranes", "raranes_recover_1"),
+                new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-130f, 18f), new Vector2(200f, 210f));
+            AddSpriteImage(canvas.transform, "Nico", AssetFactory.Char("Nico", "nico_interact_1"),
+                new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-300f, 18f), new Vector2(150f, 170f));
 
             Image panel = AddImage(canvas.transform, "Panel", S("Assets/Art/UI/Panel.png"), Color.white);
-            Box(panel.rectTransform, Center, Center, Vector2.zero, new Vector2(940f, 540f));
+            Box(panel.rectTransform, Center, Center, new Vector2(-90f, 20f), new Vector2(920f, 600f));
             panel.type = Image.Type.Sliced;
 
-            AddPanelTitle(panel.transform, "¡Nivel completado!", 195f);
+            AddPanelTitle(panel.transform, "¡Nivel completado!", 240f);
 
-            Text info = AddText(panel.transform, "Info", "Nivel 1 completado — El pequeño bosque\nNiveles 2 a 5 en preparación.", 26, TextAnchor.MiddleCenter, Gold);
-            Box(info.rectTransform, Center, Center, new Vector2(0f, 120f), new Vector2(800f, 70f));
+            Text info = AddText(panel.transform, "Info", "Día 1 superado — Nivel 1: El pequeño bosque", 24, TextAnchor.MiddleCenter, Gold);
+            Box(info.rectTransform, Center, Center, new Vector2(0f, 190f), new Vector2(820f, 36f));
 
-            Text dialogue = AddText(panel.transform, "Dialogue", "", 27, TextAnchor.UpperLeft, Cream);
-            Box(dialogue.rectTransform, Center, Center, new Vector2(0f, -10f), new Vector2(800f, 160f));
+            // Mapa del viaje: los 5 niveles
+            string[] names = { "Pequeño\nbosque", "Bosque\nprofundo", "Pantano", "Territorio de\nSsspencer", "La gran\nmanzana" };
+            Image[] nodes = new Image[5];
+            Text[] labels = new Text[5];
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -320f + i * 160f;
+                if (i < 4)
+                {
+                    Image link = AddImage(panel.transform, "Camino" + i, S("Assets/Art/UI/White.png"), new Color(0.35f, 0.26f, 0.2f, 1f));
+                    Box(link.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(x + 18f, 120f), new Vector2(124f, 6f));
+                    link.raycastTarget = false;
+                }
+                Image node = AddImage(panel.transform, "Nivel" + (i + 1), S("Assets/Art/UI/White.png"), Color.white);
+                Box(node.rectTransform, Center, Center, new Vector2(x, 120f), new Vector2(36f, 36f));
+                node.raycastTarget = false;
+                Text num = AddText(node.transform, "Num", (i + 1).ToString(), 22, TextAnchor.MiddleCenter, new Color(0.2f, 0.14f, 0.1f));
+                Stretch(num.rectTransform, 0f, 0f, 0f, 0f);
+                Text lbl = AddText(panel.transform, "Etiqueta" + (i + 1), names[i], 17, TextAnchor.UpperCenter, Cream);
+                Box(lbl.rectTransform, Center, Center, new Vector2(x, 70f), new Vector2(150f, 48f));
+                nodes[i] = node; labels[i] = lbl;
+            }
 
-            Button next = AddButton(panel.transform, "NextButton", "Siguiente", Center, Center, new Vector2(-190f, -200f), new Vector2(320f, 64f), 28);
-            Button menu = AddButton(panel.transform, "MenuButton", "Volver al menú", Center, Center, new Vector2(190f, -200f), new Vector2(320f, 64f), 28);
+            Image portrait = AddImage(panel.transform, "Portrait", AssetFactory.Char("Nico", "nico_run_0"), Color.white);
+            Box(portrait.rectTransform, Center, Center, new Vector2(-340f, -60f), new Vector2(120f, 130f));
+            portrait.preserveAspect = true; portrait.raycastTarget = false;
+
+            Text speaker = AddText(panel.transform, "Speaker", "", 28, TextAnchor.MiddleLeft, Gold);
+            Box(speaker.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(-260f, 10f), new Vector2(600f, 36f));
+            speaker.fontStyle = FontStyle.Bold;
+
+            Text dialogue = AddText(panel.transform, "Dialogue", "", 25, TextAnchor.UpperLeft, Cream);
+            Box(dialogue.rectTransform, Center, new Vector2(0f, 1f), new Vector2(-260f, -12f), new Vector2(640f, 150f));
+
+            Button next = AddButton(panel.transform, "NextButton", "Siguiente", Center, Center, new Vector2(-180f, -238f), new Vector2(320f, 62f), 28);
+            Button menu = AddButton(panel.transform, "MenuButton", "Volver al menú", Center, Center, new Vector2(180f, -238f), new Vector2(320f, 62f), 28);
 
             LevelCompleteUI ui = canvas.gameObject.AddComponent<LevelCompleteUI>();
             ui.infoText = info;
             ui.dialogueText = dialogue;
+            ui.speakerText = speaker;
+            ui.portrait = portrait;
+            ui.nicoPortrait = AssetFactory.Char("Nico", "nico_run_0");
+            ui.raranesPortrait = AssetFactory.Char("Raranes", "raranes_recover_0");
             ui.nextButton = next;
+            ui.nextButtonLabel = next.GetComponentInChildren<Text>();
             ui.menuButton = menu;
-            ui.dialogue = new[]
+            ui.levelNodes = nodes;
+            ui.levelLabels = labels;
+            ui.completedLevel = 1;
+            ui.completedName = "El pequeño bosque";
+            ui.nextName = "El bosque profundo";
+            ui.endings = new[]
             {
-                "Nico: ¡Raranes! ¡Lo logré! Traje las manzanas.",
-                "Raranes: Sabía que volverías...",
-                "Raranes come despacio. El color vuelve poco a poco a su piel.",
-                "Gracias a Nico, Raranes logró sobrevivir un día más. Pero el bosque todavía guarda muchos secretos..."
+                new LevelEnding { level = 1, levelName = "El pequeño bosque", nextName = "El bosque profundo", dialogue = Level1Ending },
+                new LevelEnding { level = 2, levelName = "El bosque profundo", nextName = "El pantano", dialogue = Level2Ending },
             };
+            ui.dialogue = Level1Ending;
 
             SaveScene(scene, "LevelComplete");
         }
+
+        static readonly string[] Level2Ending =
+        {
+            "Nico: ¡Raranes! ¡Cinco manzanas del bosque profundo!",
+            "Raranes: Nico... trepaste hasta las ramas más altas, ¿verdad? Hueles a hojas y a lluvia.",
+            "Raranes come despacio. Esta vez logra sentarse sola.",
+            "Raranes: Ya me siento más fuerte... pero todavía no puedo salir a buscar comida.",
+            "Nico: Desde la copa más alta vi un pantano, lejos, entre la niebla. En la orilla hay manzanos.",
+            "Raranes: El pantano... el agua es traicionera y el lodo te hace lento. Y Ssspencer cada día sale de más lugares.",
+            "Nico: Tendré cuidado. Mañana iré al pantano.",
+            "Esa noche, en la madriguera, Nico sueña con nenúfares y niebla. Mañana empieza el Día 3: el pantano."
+        };
+
+        static readonly string[] Level1Ending =
+        {
+                "Nico: ¡Raranes! ¡Lo logré! Traje las manzanas.",
+                "Raranes: Sabía que volverías...",
+                "Raranes come despacio. El color vuelve poco a poco a su piel.",
+                "Raranes: Me siento un poco mejor... pero todavía estoy débil.",
+                "Nico: Entonces mañana saldré otra vez.",
+                "Raranes: Cerca del refugio ya casi no quedan manzanas. Tendrás que ir al bosque profundo, más allá de las copas.",
+                "Nico: Allá Ssspencer se mueve más rápido... Pero en las copas aprendí a brincar mejor. ¡Creo que ya puedo dar un doble brinco!",
+                "Raranes: Ten cuidado, Nico. Esa víbora ya conoce tu olor.",
+                "Esa noche los dos descansan en el refugio. Mañana empieza el Día 2: el bosque profundo."
+        };
 
         // ---------------------------------------------------------------- Game Over
 
@@ -491,8 +490,8 @@ namespace Raranes.EditorTools
             AddBottomStrip(canvas.transform, "ForestFar", S("Assets/Art/Backgrounds/ForestFar.png"), 220f).color = new Color(0.45f, 0.45f, 0.5f, 1f);
             AddBottomStrip(canvas.transform, "ForestMid", S("Assets/Art/Backgrounds/ForestMid.png"), 200f).color = new Color(0.4f, 0.4f, 0.45f, 1f);
 
-            AddSpriteImage(canvas.transform, "Ssspencer", Sheet("Assets/Art/Characters/Ssspencer.png", "Capture"),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 165f));
+            AddSpriteImage(canvas.transform, "Ssspencer", AssetFactory.Char("Ssspencer", "snake_attack_1"),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(240f, 190f));
 
             Image panel = AddImage(canvas.transform, "Panel", S("Assets/Art/UI/Panel.png"), Color.white);
             Box(panel.rectTransform, Center, Center, new Vector2(0f, -70f), new Vector2(860f, 460f));

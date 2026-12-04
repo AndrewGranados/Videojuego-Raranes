@@ -14,6 +14,10 @@ namespace Raranes
         public Text messageText;
         public Image[] hearts;
         public CanvasGroup messageGroup;
+        [Tooltip("Texto pequeño de acción, por ejemplo \"E: entrar\"")]
+        public Text promptText;
+        [Tooltip("Lugar al que hay que volver con las manzanas")]
+        public string homeName = "al refugio";
 
         GameManager _gm;
         Coroutine _messageRoutine;
@@ -31,6 +35,7 @@ namespace Raranes
             }
 
             if (messageGroup != null) messageGroup.alpha = 0f;
+            HidePrompt();
         }
 
         void OnDestroy()
@@ -45,7 +50,7 @@ namespace Raranes
             if (levelText != null) levelText.text = $"Nivel {number} — {levelName}";
             if (applesText != null) applesText.text = $"Manzanas: 0/{required}";
             if (objectiveText != null)
-                objectiveText.text = $"Objetivo: consigue {required} manzanas y vuelve al refugio";
+                objectiveText.text = $"Objetivo: consigue {required} manzanas y vuelve {homeName}";
         }
 
         void HandleApples(int current, int required)
@@ -54,20 +59,61 @@ namespace Raranes
 
             if (objectiveText != null)
                 objectiveText.text = current >= required
-                    ? "¡Objetivo cumplido! Vuelve al refugio."
-                    : $"Objetivo: consigue {required} manzanas y vuelve al refugio";
+                    ? $"¡Objetivo cumplido! Vuelve {homeName}."
+                    : $"Objetivo: consigue {required} manzanas y vuelve {homeName}";
 
             if (current >= required && _lastApples < required)
-                ShowMessage("¡Manzanas completas! Regresa al refugio.", 3f);
+                ShowMessage($"¡Manzanas completas! Regresa {homeName}.", 3f);
 
             _lastApples = current;
         }
 
+        static readonly Color HeartFull = Color.white;
+        static readonly Color HeartEmpty = new Color(0.18f, 0.12f, 0.14f, 0.45f);
+        int _lastLives = -1;
+
+        /// <summary>
+        /// Corazones llenos = vidas que tiene Nico; corazones oscuros = vidas perdidas
+        /// (de las 3 base). El 4.º solo aparece con el corazón extra de la madriguera.
+        /// </summary>
         void HandleLives(int current, int max)
         {
             if (hearts == null) return;
+            int baseLives = _gm != null ? _gm.maxLives : 3;
             for (int i = 0; i < hearts.Length; i++)
-                if (hearts[i] != null) hearts[i].enabled = i < current;
+            {
+                Image h = hearts[i];
+                if (h == null) continue;
+                bool owned = i < current;
+                h.enabled = owned || i < baseLives;
+                h.color = owned ? HeartFull : HeartEmpty;
+            }
+
+            // El corazón que se acaba de perder (o ganar) da un pequeño salto
+            if (_lastLives >= 0 && current != _lastLives)
+            {
+                int idx = current < _lastLives ? current : current - 1;
+                if (idx >= 0 && idx < hearts.Length && hearts[idx] != null)
+                    StartCoroutine(PopHeart(hearts[idx].rectTransform, current < _lastLives));
+            }
+            _lastLives = current;
+        }
+
+        IEnumerator PopHeart(RectTransform rt, bool lost)
+        {
+            Vector3 s0 = Vector3.one;
+            float t = 0f;
+            const float dur = 0.45f;
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = Mathf.Sin(Mathf.Clamp01(t / dur) * Mathf.PI);
+                rt.localScale = s0 * (1f + k * (lost ? 0.6f : 0.4f));
+                if (lost) rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 50f) * 14f * k);
+                yield return null;
+            }
+            rt.localScale = s0;
+            rt.localRotation = Quaternion.identity;
         }
 
         public void ShowMessage(string text, float duration = 2.5f)
@@ -79,6 +125,39 @@ namespace Raranes
 
             if (_messageRoutine != null) StopCoroutine(_messageRoutine);
             _messageRoutine = StartCoroutine(MessageRoutine(duration));
+        }
+
+        /// <summary>Muestra varias líneas seguidas (diálogos cortos dentro del nivel).</summary>
+        public void ShowSequence(string[] lines, float secondsPerLine = 3f)
+        {
+            if (lines == null || lines.Length == 0) return;
+            if (_sequenceRoutine != null) StopCoroutine(_sequenceRoutine);
+            _sequenceRoutine = StartCoroutine(SequenceRoutine(lines, secondsPerLine));
+        }
+
+        Coroutine _sequenceRoutine;
+
+        IEnumerator SequenceRoutine(string[] lines, float secondsPerLine)
+        {
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float d = Mathf.Max(secondsPerLine, 1.2f + lines[i].Length * 0.045f);
+                ShowMessage(lines[i], d);
+                yield return new WaitForSeconds(d + 0.45f);
+            }
+            _sequenceRoutine = null;
+        }
+
+        public void ShowPrompt(string text)
+        {
+            if (promptText == null) return;
+            promptText.text = text;
+            promptText.enabled = true;
+        }
+
+        public void HidePrompt()
+        {
+            if (promptText != null) promptText.enabled = false;
         }
 
         IEnumerator MessageRoutine(float duration)

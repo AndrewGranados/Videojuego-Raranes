@@ -18,6 +18,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level01_ElPequenoBosque.unity
     guid: ef6eda0b4afa9d64f8bacd425592d262
   - enabled: 1
+    path: Assets/Scenes/Level02_ElBosqueProfundo.unity
+    guid: d87585e143b515c4fa04f917b01d0550
+  - enabled: 1
     path: Assets/Scenes/LevelComplete.unity
     guid: 8d73d336ae0c98249ad783fbf1b04bb2
   - enabled: 1

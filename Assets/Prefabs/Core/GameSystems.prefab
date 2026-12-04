@@ -55,6 +55,14 @@ MonoBehaviour:
   maxLives: 3
   startingLevel: 1
   applesRequired: 3
+  bonusLifeCap: 4
+  nextLevelSceneName: Level02_ElBosqueProfundo
+  levelScenes:
+  - Level01_ElPequenoBosque
+  - Level02_ElBosqueProfundo
+  - Level03_ElPantano
+  - Level04_ElTerritorio
+  - Level05_LaGranManzana
 --- !u!114 &423492811355347945
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71,7 +79,11 @@ MonoBehaviour:
   forestMusic: {fileID: 8300000, guid: 4aacb321fe1992f408c93239996f7c06, type: 3}
   gameOverMusic: {fileID: 8300000, guid: e0e2ab850faf688488acb900f8212d03, type: 3}
   victoryMusic: {fileID: 8300000, guid: 6801a763335b00249b5684d790afae5c, type: 3}
-  jumpSfx: {fileID: 8300000, guid: 096433f79f88d964da13b7d5a5f317fe, type: 3}
+  tensionMusic: {fileID: 8300000, guid: da70b5ff14d2a594490daf2a581191a8, type: 3}
+  burrowMusic: {fileID: 8300000, guid: 47d64e5dae685f946b5e6e7add701b8e, type: 3}
+  deepForestMusic: {fileID: 8300000, guid: 29c638cdbc23c2245af70173e6753b5e, type: 3}
+  deepTensionMusic: {fileID: 8300000, guid: de3931bbb77730d429853d7c6a3e585d, type: 3}
+  jumpSfx: {fileID: 8300000, guid: 6a21e19c94722b443a765933a044c847, type: 3}
   landSfx: {fileID: 8300000, guid: d514ac50f06c4f0469fffd9b8ddf54a0, type: 3}
   appleSfx: {fileID: 8300000, guid: 493321a589f631746ac292cc0f712316, type: 3}
   detectSfx: {fileID: 8300000, guid: 6626967b2b7574e4aade2a34a82ddcd5, type: 3}
@@ -79,6 +91,9 @@ MonoBehaviour:
   winSfx: {fileID: 8300000, guid: 1cc055aed919a754989620d3843bc1da, type: 3}
   clickSfx: {fileID: 8300000, guid: 665b8ba641bb8bd4487cafb4bca798d2, type: 3}
   hurtSfx: {fileID: 8300000, guid: c88240b0f9faf914599f37a58806199e, type: 3}
+  heartSfx: {fileID: 8300000, guid: 101bd42d218eab44fad9de7562a91c83, type: 3}
+  fallSfx: {fileID: 8300000, guid: fc178c3ad82afce4f886cdd2cbe918d8, type: 3}
+  burrowSfx: {fileID: 8300000, guid: 83b7824d6144c3242a60bf53912404f3, type: 3}
   snakeAlertSfx: {fileID: 8300000, guid: aeb0fd8baaf498349a1ccf605a773be8, type: 3}
   snakeChaseSfx: {fileID: 8300000, guid: e0ae23afd3b0444488f877fc15ee6bcb, type: 3}
   snakeMoveSfx: {fileID: 8300000, guid: 081c3bcd8a0ad1f4cb56871e7a95eb34, type: 3}
@@ -87,6 +102,7 @@ MonoBehaviour:
   masterVolume: 1
   musicVolume: 0.6
   sfxVolume: 0.8
+  crossfadeTime: 0.9
 --- !u!114 &3246933403014001103
 MonoBehaviour:
   m_ObjectHideFlags: 0
