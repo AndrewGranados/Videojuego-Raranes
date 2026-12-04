@@ -1,8 +1,8 @@
 # Validación automática — Raranes: El último bocado
 
-Generado: 2026-12-03 23:15
+Generado: 2026-12-04 06:39
 
-**Resultado:** 93 correctas, 0 fallidas de 93 comprobaciones.
+**Resultado:** 94 correctas, 0 fallidas de 94 comprobaciones.
 
 | Resultado | Comprobación | Detalle |
 | --- | --- | --- |
@@ -75,6 +75,7 @@ Generado: 2026-12-03 23:15
 | OK | Escena 2D LevelComplete | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
 | OK | Escena 2D GameOver | raices 5, camara ortografica si, luces 0, fisica 3D 0, sprites 0 (nulos 0), Canvas activo |
 | OK | Menu principal cableado | 5 botones, 3 paneles, cierres y 3 sliders |
+| OK | Selector de niveles en el menú | 5 botones de nivel; todos los niveles que existen |
 | OK | Contenido del nivel 1 | jugadores 1, enemigos 1, manzanas 3, escondites 5, refugios 1, nivel 1, HUD 1, pausa 1, camara 1, portales 4, tablones 15, corazones 1 |
 | OK | Conexiones del LevelManager | Jugador, enemigo, HUD, spawn y 3 manzanas |
 | OK | Refugio conectado al nivel | OK |
