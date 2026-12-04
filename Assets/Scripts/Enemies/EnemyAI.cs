@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Raranes
 {
-    public enum EnemyState { Patrol, Alert, Chase, Search, Return, Recovering, Diving, Underground, Emerging }
+    public enum EnemyState { Patrol, Alert, Chase, Search, Return, Recovering, Diving, Underground, Emerging, Blocking, Frenzy }
 
     /// <summary>
     /// Ssspencer en vista superior. Vive en un territorio circular (su árbol) y no sale de él.
@@ -14,6 +14,15 @@ namespace Raranes
     /// Nivel 2: si tiene <see cref="holes"/>, cada cierto tiempo se mete en su madriguera y
     /// sale por otra distinta (con aviso de polvo), así que el jugador no puede memorizar dónde está.
     /// Nunca sube a las copas ni a las ramas.
+    ///
+    /// Nivel 4: con <see cref="sequentialHoles"/> recorre sus madrigueras SIEMPRE en el mismo orden
+    /// y, al salir de cada una, se enrosca en su <see cref="blockSpots"/> (un puente o un paso
+    /// estrecho) durante <see cref="blockTime"/> segundos: lo bloquea. El jugador aprende el ciclo
+    /// observando y cruza por donde Ssspencer no está.
+    ///
+    /// Nivel 5: <see cref="StartFrenzy"/> lo pone en frenesí. Persigue a Nico por todo el camino
+    /// (sigue <see cref="frenzyPath"/> cuando no lo ve directo), pasa sobre raíces y agujeros,
+    /// ya no se mete en sus madrigueras. En el camino de las zarzas no hay dónde esconderse: solo queda correr.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyAI : MonoBehaviour
@@ -64,10 +73,35 @@ namespace Raranes
         public float minEmergeDistance = 5.5f;
         public float holePatrolRadius = 2.6f;
 
+        [Header("Nivel 4: ciclo fijo de madrigueras y bloqueo de pasos")]
+        [Tooltip("Sale por las madrigueras en orden (0, 1, 2, …) en vez de al azar")]
+        public bool sequentialHoles;
+        [Tooltip("Lugar que bloquea al salir de cada madriguera (mismo orden que holes)")]
+        public Vector2[] blockSpots;
+        [Tooltip("Segundos que se queda enroscado bloqueando el paso")]
+        public float blockTime = 7f;
+        [Tooltip("Mientras bloquea solo ve a Nico de cerca: se puede observar desde lejos")]
+        public float blockDetectionRange = 3.2f;
+
+        [Header("Nivel 5: frenesí")]
+        [Tooltip("Camino que sigue en el frenesí cuando no ve a Nico directo (puntos en orden)")]
+        public Vector2[] frenzyPath;
+        public float frenzySpeed = 4.6f;
+        [Tooltip("Segundos que tarda en salir de su madriguera antes de perseguir")]
+        public float frenzyDelay = 1.2f;
+        public Color frenzyTint = new Color(1f, 0.72f, 0.66f);
+
         public EnemyState State => _state;
-        public bool IsChasing => _state == EnemyState.Chase || _state == EnemyState.Alert;
+        public bool IsChasing => _state == EnemyState.Chase || _state == EnemyState.Alert || _state == EnemyState.Frenzy;
+        public bool InFrenzy => _frenzy;
         public bool IsUnderground => _state == EnemyState.Underground;
         bool UsesHoles => holes != null && holes.Length > 1;
+        bool UsesBlocks => UsesHoles && blockSpots != null && blockSpots.Length == holes.Length;
+        public bool IsBlocking => _state == EnemyState.Blocking;
+        /// <summary>Lugar que está bloqueando (o al que va a bloquear) ahora.</summary>
+        public Vector2 CurrentBlockSpot => UsesBlocks ? blockSpots[Mathf.Clamp(_holeIndex, 0, blockSpots.Length - 1)] : (Vector2)transform.position;
+        /// <summary>Índice de la madriguera actual en el ciclo.</summary>
+        public int CurrentHoleIndex => _holeIndex;
 
         Rigidbody2D _rb;
         PlayerController _pc;
@@ -83,6 +117,14 @@ namespace Raranes
         Renderer[] _renderers;
         Vector3 _visualScale = Vector3.one;
         Coroutine _burrowRoutine;
+        int _holeIndex;
+        bool _frenzy;
+        Vector2 _frenzyStart;
+        int _frenzyIndex;
+        float _frenzyWait;
+        readonly RaycastHit2D[] _losHits = new RaycastHit2D[4];
+        float _blockTimer, _hissTimer;
+        bool _atBlock;
 
         void Awake()
         {
@@ -114,6 +156,7 @@ namespace Raranes
             {
                 SetHome(holes[Mathf.Clamp(startHole, 0, holes.Length - 1)]);
                 _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
+                if (UsesBlocks) Enter(EnemyState.Blocking);
             }
         }
 
@@ -122,6 +165,7 @@ namespace Raranes
             if (_rb == null) _rb = GetComponent<Rigidbody2D>();
             if (_burrowRoutine != null) { StopCoroutine(_burrowRoutine); _burrowRoutine = null; }
             SetVisible(true);
+            if (_frenzy) { PlaceForFrenzy(); return; } // tras una captura vuelve a salir de su madriguera
             if (UsesHoles)
             {
                 SetHome(holes[Mathf.Clamp(startHole, 0, holes.Length - 1)]);
@@ -134,6 +178,7 @@ namespace Raranes
             _state = EnemyState.Patrol;
             _stateTimer = 0f;
             _captureTimer = 0f;
+            if (UsesBlocks) Enter(EnemyState.Blocking);
             AudioManager.Instance?.SetTension(0f);
         }
 
@@ -168,6 +213,20 @@ namespace Raranes
                 case EnemyState.Underground:
                 case EnemyState.Emerging:
                     break;
+                case EnemyState.Frenzy:
+                    if (_frenzyWait > 0f) _frenzyWait -= Time.deltaTime;
+                    else TryCapture();
+                    break;
+                case EnemyState.Blocking:
+                    if (sees && _captureTimer <= 0f) Enter(EnemyState.Alert);
+                    else
+                    {
+                        TryCapture(); // tocarlo mientras bloquea también es peligroso
+                        if (_atBlock) _blockTimer += Time.deltaTime;
+                        if (_blockTimer >= blockTime) Enter(EnemyState.Diving);
+                        else if (_stateTimer > blockTime + 8f) Enter(EnemyState.Diving); // no se queda atorado
+                    }
+                    break;
                 case EnemyState.Alert:
                     if (_stateTimer >= alertTime) Enter(sees ? EnemyState.Chase : EnemyState.Search);
                     break;
@@ -184,7 +243,7 @@ namespace Raranes
                     else if (_stateTimer > searchTime + 2.5f) Enter(EnemyState.Return);
                     break;
                 case EnemyState.Recovering:
-                    if (_stateTimer > 1.2f) Enter(UsesHoles ? EnemyState.Diving : EnemyState.Return);
+                    if (_stateTimer > 1.2f) Enter(_frenzy ? EnemyState.Frenzy : UsesHoles ? EnemyState.Diving : EnemyState.Return);
                     break;
             }
 
@@ -228,6 +287,16 @@ namespace Raranes
                     if (_currentHole != null) target = _currentHole.EmergePoint;
                     speed = patrolSpeed * 1.6f;
                     break;
+                case EnemyState.Frenzy:
+                    if (_frenzyWait > 0f || player == null) break;
+                    target = FrenzyTarget(pos);
+                    speed = frenzySpeed;
+                    break;
+                case EnemyState.Blocking:
+                    target = CurrentBlockSpot;
+                    speed = patrolSpeed * 1.5f;
+                    if (Vector2.Distance(pos, target) < 0.25f) { speed = 0f; _atBlock = true; }
+                    break;
             }
 
             Vector2 delta = target - pos;
@@ -239,6 +308,9 @@ namespace Raranes
 
         void Enter(EnemyState s)
         {
+            // Con ciclo de bloqueo, "regresar" es volver a enroscarse en su paso
+            if (s == EnemyState.Return && UsesBlocks) s = EnemyState.Blocking;
+            if (s == EnemyState.Blocking) { _blockTimer = 0f; _atBlock = false; }
             _state = s;
             _stateTimer = 0f;
             if (s == EnemyState.Alert) { AudioManager.Instance?.PlaySnakeAlert(); AudioManager.Instance?.PlayDetect(); }
@@ -252,7 +324,8 @@ namespace Raranes
             if (_pc.IsHidden || _pc.IsCaptured || _pc.IsInvulnerable || _pc.IsInCanopy) return false;
             if (_state == EnemyState.Underground || _state == EnemyState.Emerging) return false;
             if (!InTerritory(player.position, 1.5f)) return false;
-            float range = _state == EnemyState.Chase ? detectionRange * 1.4f : detectionRange;
+            float range = _state == EnemyState.Chase ? detectionRange * 1.4f
+                         : _state == EnemyState.Blocking ? blockDetectionRange : detectionRange;
             return Vector2.Distance(transform.position, player.position) <= range;
         }
 
@@ -290,12 +363,77 @@ namespace Raranes
             return best;
         }
 
+        // ------------------------------------------------------------------ frenesí (Nivel 5)
+
+        /// <summary>
+        /// Frenesí: Ssspencer sale de la madriguera en <paramref name="start"/> y persigue a Nico
+        /// sin territorio ni descanso. Las raíces y troncos bajos ya no lo detienen.
+        /// </summary>
+        public void StartFrenzy(Vector2 start)
+        {
+            if (_rb == null) _rb = GetComponent<Rigidbody2D>();
+            if (_burrowRoutine != null) { StopCoroutine(_burrowRoutine); _burrowRoutine = null; }
+            _frenzy = true;
+            _frenzyStart = start;
+            holes = null;          // ya no se esconde en sus madrigueras
+            blockSpots = null;
+            leashRange = 9999f;
+            if (bodyCollider != null)
+                foreach (var low in FindObjectsByType<LowObstacle>(FindObjectsSortMode.None))
+                    foreach (var c in low.GetComponents<Collider2D>()) Physics2D.IgnoreCollision(bodyCollider, c, true);
+            if (spriteRenderer != null) spriteRenderer.color = frenzyTint;
+            SetVisible(true);
+            PlaceForFrenzy();
+        }
+
+        void PlaceForFrenzy()
+        {
+            transform.position = _frenzyStart;
+            _rb.position = _frenzyStart;
+            _rb.linearVelocity = Vector2.zero;
+            _homePos = _frenzyStart;
+            territoryCenter = _frenzyStart;
+            _frenzyIndex = 0;
+            _frenzyWait = frenzyDelay;
+            _captureTimer = 0f;
+            _state = EnemyState.Frenzy;
+            _stateTimer = 0f;
+            AudioManager.Instance?.PlaySnakeAlert();
+        }
+
+        Vector2 FrenzyTarget(Vector2 pos)
+        {
+            Vector2 pp = player.position;
+            if (HasLineOfSight(pos, pp)) return pp;
+            if (frenzyPath == null || frenzyPath.Length == 0) return pp;
+            // Avanza por el camino: el siguiente punto que aún no alcanza
+            while (_frenzyIndex < frenzyPath.Length - 1 && Vector2.Distance(pos, frenzyPath[_frenzyIndex]) < 0.6f) _frenzyIndex++;
+            // Si ya ve directo un punto más adelante, lo toma (no se regresa en las esquinas)
+            for (int i = frenzyPath.Length - 1; i > _frenzyIndex; i--)
+                if (HasLineOfSight(pos, frenzyPath[i])) { _frenzyIndex = i; break; }
+            return frenzyPath[_frenzyIndex];
+        }
+
+        bool HasLineOfSight(Vector2 a, Vector2 b)
+        {
+            var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = 1 << 0 };
+            int n = Physics2D.Linecast(a, b, filter, _losHits);
+            for (int i = 0; i < n; i++)
+            {
+                var col = _losHits[i].collider;
+                if (col == null || col == bodyCollider || col.GetComponent<LowObstacle>() != null) continue;
+                return false;
+            }
+            return true;
+        }
+
         // ------------------------------------------------------------------ madrigueras
 
         void SetHome(SnakeHole hole)
         {
             if (hole == null) return;
             _currentHole = hole;
+            _holeIndex = System.Array.IndexOf(holes, hole);
             Vector2 p = hole.EmergePoint;
             transform.position = p;
             if (_rb != null) { _rb.position = p; _rb.linearVelocity = Vector2.zero; }
@@ -312,6 +450,7 @@ namespace Raranes
 
         SnakeHole PickNextHole()
         {
+            if (sequentialHoles) return holes[(Mathf.Max(0, _holeIndex) + 1) % holes.Length];
             Vector2 pp = player != null ? (Vector2)player.position : Vector2.zero;
             bool playerUp = _pc != null && _pc.IsInCanopy;
             float total = 0f;
@@ -379,7 +518,7 @@ namespace Raranes
 
             _burrowTimer = Random.Range(burrowEveryMin, burrowEveryMax);
             _burrowRoutine = null;
-            Enter(EnemyState.Patrol);
+            Enter(UsesBlocks ? EnemyState.Blocking : EnemyState.Patrol);
         }
 
         IEnumerator ScaleVisual(float from, float to, float duration)
@@ -435,8 +574,21 @@ namespace Raranes
             switch (_state)
             {
                 case EnemyState.Alert: animator.Play("Alert"); break;
-                case EnemyState.Chase: animator.Play("Chase"); break;
+                case EnemyState.Chase:
+                case EnemyState.Frenzy: animator.Play("Chase"); break;
                 case EnemyState.Recovering: animator.Play("Capture"); break;
+                case EnemyState.Blocking:
+                    // Enroscado en el paso: si Nico se acerca, sisea (aviso antes de verlo)
+                    bool near = player != null && _atBlock &&
+                                Vector2.Distance(transform.position, player.position) < blockDetectionRange + 2.2f &&
+                                (_pc == null || !_pc.IsInCanopy);
+                    animator.Play(near ? "Alert" : "Patrol");
+                    if (near)
+                    {
+                        _hissTimer -= Time.deltaTime;
+                        if (_hissTimer <= 0f) { AudioManager.Instance?.PlaySnakeAlert(); _hissTimer = 2.6f; }
+                    }
+                    break;
                 default: animator.Play("Patrol"); break;
             }
         }

@@ -21,6 +21,12 @@ EditorBuildSettings:
     path: Assets/Scenes/Level02_ElBosqueProfundo.unity
     guid: d87585e143b515c4fa04f917b01d0550
   - enabled: 1
+    path: Assets/Scenes/Level04_ElTerritorio.unity
+    guid: 2aff1b5327245a94eac96f99f8084495
+  - enabled: 1
+    path: Assets/Scenes/Level05_LaGranManzana.unity
+    guid: e3b58a5769b87f346b0fb4caa8ce3701
+  - enabled: 1
     path: Assets/Scenes/LevelComplete.unity
     guid: 8d73d336ae0c98249ad783fbf1b04bb2
   - enabled: 1

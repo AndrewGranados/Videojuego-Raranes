@@ -17,6 +17,9 @@ namespace Raranes
         public Color playerTint = Color.white;
         [Tooltip("Hacia dónde apunta la flecha del HUD cuando no hay manzanas en esta área")]
         public Transform exitHint;
+        [Tooltip("Desde otra área: a dónde apunta la flecha para llegar aquí cuando aquí quedan manzanas (p. ej. la entrada de una cueva)")]
+        public Transform entranceHint;
+        public string entranceLabel = "Entrada";
         [Tooltip("Mensaje la primera vez que se entra")]
         [TextArea] public string firstVisitMessage;
 

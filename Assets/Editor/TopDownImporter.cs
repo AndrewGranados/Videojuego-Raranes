@@ -98,6 +98,17 @@ namespace Raranes.EditorTools
                 case "prop_mossrock": return 95f;
                 case "fx_mist": return 64f;
                 case "fx_branch_end": return 128f;
+                // Nivel 4 — El territorio de Ssspencer (TerritoryArt)
+                case "fx_snaketrack": return 100f;
+                case "fx_shedskin": return 100f;
+                case "fx_ravine": return 100f;
+                case "prop_deadtree": return 120f;
+                case "prop_spire": return 100f;
+                case "prop_cave": return 100f;
+                case "prop_goldtree": return 100f;
+                // Nivel 5 — La gran manzana
+                case "item_bigapple": return 80f;
+                case "prop_bramble": return 100f;
             }
             return 100f;
         }
