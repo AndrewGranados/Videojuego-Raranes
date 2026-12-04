@@ -380,6 +380,15 @@ MonoBehaviour:
   captureCooldown: 2.5
   leashRange: 8
   alertTime: 0.55
+  holes: []
+  startHole: 0
+  burrowEveryMin: 8
+  burrowEveryMax: 13
+  undergroundMin: 1.8
+  undergroundMax: 2.8
+  warnTime: 1.3
+  minEmergeDistance: 5.5
+  holePatrolRadius: 2.6
 --- !u!114 &2845540673175037587
 MonoBehaviour:
   m_ObjectHideFlags: 0

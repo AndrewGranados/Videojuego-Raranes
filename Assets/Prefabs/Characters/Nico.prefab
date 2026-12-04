@@ -195,6 +195,7 @@ MonoBehaviour:
   allowDoubleJump: 0
   doubleHopDuration: 0.4
   doubleHopHeight: 0.5
+  climbSpeed: 2.8
   spriteRenderer: {fileID: 2330927390135062551}
   animator: {fileID: 302392346515612021}
   visual: {fileID: 8985090489909312447}
