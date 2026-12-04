@@ -743,6 +743,12 @@ namespace Raranes.EditorTools
 
             Add(checks, "Menu principal cableado", wired,
                 wired ? "5 botones, 3 paneles, cierres y 3 sliders" : "Faltan referencias en MainMenuUI");
+
+            bool select = ui != null && ui.levelSelectButton != null && ui.levelSelectPanel != null &&
+                          ui.closeLevelSelectButton != null && ui.levelButtons != null && ui.levelButtons.Length == 5 &&
+                          System.Array.TrueForAll(ui.levelButtons, b => b != null) && !ui.levelSelectPanel.activeSelf;
+            Add(checks, "Selector de niveles en el menú", select,
+                select ? $"5 botones de nivel; {(ui.onlyUnlockedLevels ? "solo desbloqueados" : "todos los niveles que existen")}" : "Faltan referencias del selector");
         }
 
         static void CheckLevelVisuals(List<Check> checks)

@@ -1,6 +1,14 @@
 # Estado del proyecto — Raranes: El último bocado
 
-Última actualización: 2026-12-03
+Última actualización: 2026-12-04
+
+## Actualización 2026-12-04 — Selector de niveles
+
+- El menú principal tiene **Elegir nivel**: un panel con los 5 días. Cada uno abre su nivel
+  directo, con 3 vidas, sin jugar los anteriores; el Día 3 aparece como "próximamente" mientras
+  no exista. Por defecto se pueden elegir todos los niveles que existen (para probar y presentar);
+  con `MainMenuUI.onlyUnlockedLevels` se limita a los ya desbloqueados.
+- **Validación:** 94/94. **PlayMode:** 12/12. **Captura:** `docs/capturas/22_MainMenu_elegir_nivel.png`.
 
 ## Actualización 2026-12-03 (2) — Nivel 5: La gran manzana
 

@@ -380,6 +380,30 @@ namespace Raranes.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        [UnityTest]
+        public IEnumerator Selector_De_Niveles_Lleva_Directo_Al_Nivel_5()
+        {
+            yield return Load("MainMenu");
+            Click("LevelSelectButton");
+            yield return null;
+
+            GameObject lvl3 = GameObject.Find("Nivel3Button");
+            Assert.IsNotNull(lvl3, "El selector debe mostrar los 5 días.");
+            bool has3 = Application.CanStreamedLevelBeLoaded("Level03_ElPantano");
+            Assert.AreEqual(has3, lvl3.GetComponent<Button>().interactable, "El Nivel 3 solo se puede elegir si ya existe.");
+            Assert.IsTrue(GameObject.Find("Nivel4Button").GetComponent<Button>().interactable, "El Nivel 4 se puede elegir sin pasar el 2.");
+
+            Click("Nivel5Button");
+            yield return WaitForScene("Level05_LaGranManzana");
+            Assert.AreEqual("Level05_LaGranManzana", SceneManager.GetActiveScene().name);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Component gm = FindGameManager();
+            Assert.AreEqual(3, GetInt(gm, "Lives"), "Al elegir un nivel se empieza con 3 vidas.");
+            Assert.AreEqual(5, GetInt(gm, "LevelNumber"));
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
         // ---------------------------------------------------------------- Helpers
 
         static IEnumerator Load(string sceneName)

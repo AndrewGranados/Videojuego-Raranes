@@ -71,12 +71,28 @@ namespace Raranes.EditorTools
             Box(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -172f), new Vector2(900f, 56f));
             AddOutline(subtitle);
 
-            Button cont = AddButton(canvas.transform, "ContinueButton", "Continuar: Día 2", Center, Center, new Vector2(0f, 98f), new Vector2(380f, 66f), 30);
-            Button play = AddButton(canvas.transform, "PlayButton", "Jugar", Center, Center, new Vector2(0f, 20f), new Vector2(380f, 66f), 32);
-            Button instructions = AddButton(canvas.transform, "InstructionsButton", "Instrucciones", Center, Center, new Vector2(0f, -58f), new Vector2(380f, 66f), 30);
-            Button options = AddButton(canvas.transform, "OptionsButton", "Opciones", Center, Center, new Vector2(0f, -136f), new Vector2(380f, 66f), 30);
-            Button credits = AddButton(canvas.transform, "CreditsButton", "Créditos", Center, Center, new Vector2(0f, -214f), new Vector2(380f, 66f), 30);
-            Button quit = AddButton(canvas.transform, "QuitButton", "Salir", Center, Center, new Vector2(0f, -292f), new Vector2(380f, 66f), 30);
+            Button cont = AddButton(canvas.transform, "ContinueButton", "Continuar: Día 2", Center, Center, new Vector2(0f, 112f), new Vector2(380f, 56f), 30);
+            Button play = AddButton(canvas.transform, "PlayButton", "Jugar", Center, Center, new Vector2(0f, 44f), new Vector2(380f, 56f), 32);
+            Button levelSelect = AddButton(canvas.transform, "LevelSelectButton", "Elegir nivel", Center, Center, new Vector2(0f, -24f), new Vector2(380f, 56f), 30);
+            Button instructions = AddButton(canvas.transform, "InstructionsButton", "Instrucciones", Center, Center, new Vector2(0f, -92f), new Vector2(380f, 56f), 30);
+            Button options = AddButton(canvas.transform, "OptionsButton", "Opciones", Center, Center, new Vector2(0f, -160f), new Vector2(380f, 56f), 30);
+            Button credits = AddButton(canvas.transform, "CreditsButton", "Créditos", Center, Center, new Vector2(0f, -228f), new Vector2(380f, 56f), 30);
+            Button quit = AddButton(canvas.transform, "QuitButton", "Salir", Center, Center, new Vector2(0f, -296f), new Vector2(380f, 56f), 30);
+
+            // ---- Level select panel (todos los niveles que existen; el 3 aparece como "próximamente")
+            GameObject lvlRoot = CreatePanelRoot(canvas.transform, "LevelSelectPanel");
+            Image lvlBox = AddPanelBox(lvlRoot.transform, new Vector2(980f, 600f));
+            AddPanelTitle(lvlBox.transform, "Elegir nivel", 230f);
+            Vector2[] lvlPos = { new Vector2(-310f, 95f), new Vector2(0f, 95f), new Vector2(310f, 95f), new Vector2(-155f, -50f), new Vector2(155f, -50f) };
+            Button[] lvlButtons = new Button[5];
+            for (int i = 0; i < 5; i++)
+            {
+                lvlButtons[i] = AddButton(lvlBox.transform, $"Nivel{i + 1}Button", $"Día {i + 1}", Center, Center, lvlPos[i], new Vector2(290f, 118f), 30);
+                var lbl = lvlButtons[i].GetComponentInChildren<Text>();
+                lbl.supportRichText = true;
+                lbl.lineSpacing = 0.9f;
+            }
+            Button closeLvl = AddButton(lvlBox.transform, "Close", "Cerrar", Center, Center, new Vector2(0f, -220f), new Vector2(280f, 60f), 28);
 
             // ---- Instructions panel
             GameObject instrRoot = CreatePanelRoot(canvas.transform, "InstructionsPanel");
@@ -113,7 +129,7 @@ namespace Raranes.EditorTools
                 "Diego López Espinoza\n" +
                 "Personajes ilustrados, mundo abierto, música y efectos: hechos para este proyecto\n" +
                 "Motor: Unity 2D\n\n" +
-                "Niveles 1 y 2 jugables · Niveles 3 a 5: en desarrollo",
+                "Niveles 1, 2, 4 y 5 jugables · Nivel 3: en desarrollo",
                 26, TextAnchor.UpperCenter, Cream);
             Box(credBody.rectTransform, Center, Center, new Vector2(0f, 20f), new Vector2(720f, 290f));
             Button closeCred = AddButton(credBox.transform, "Close", "Cerrar", Center, Center, new Vector2(0f, -195f), new Vector2(280f, 60f), 28);
@@ -121,6 +137,7 @@ namespace Raranes.EditorTools
             instrRoot.SetActive(false);
             optsRoot.SetActive(false);
             credRoot.SetActive(false);
+            lvlRoot.SetActive(false);
 
             MainMenuUI ui = canvas.gameObject.AddComponent<MainMenuUI>();
             ui.playButton = play;
@@ -129,6 +146,10 @@ namespace Raranes.EditorTools
             ui.optionsButton = options;
             ui.creditsButton = credits;
             ui.quitButton = quit;
+            ui.levelSelectButton = levelSelect;
+            ui.levelSelectPanel = lvlRoot;
+            ui.closeLevelSelectButton = closeLvl;
+            ui.levelButtons = lvlButtons;
             ui.instructionsPanel = instrRoot;
             ui.optionsPanel = optsRoot;
             ui.creditsPanel = credRoot;

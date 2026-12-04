@@ -57,6 +57,7 @@ namespace Raranes.EditorTools
                 if (RenderScene("Level05_LaGranManzana", "19_Level05_camino_de_las_zarzas", new Vector3(16f, -3f, -10f))) ok++;
                 if (RenderScene("Level05_LaGranManzana", "20_Level05_huida_hacia_la_madriguera", new Vector3(10f, -14f, -10f))) ok++;
                 if (RenderScene("LevelComplete", "21_LevelComplete_final", null)) ok++;
+                if (RenderScene("MainMenu", "22_MainMenu_elegir_nivel", null)) ok++;
             }
             catch (Exception e)
             {
@@ -67,10 +68,12 @@ namespace Raranes.EditorTools
         }
 
         static bool _finalEnding;
+        static bool _levelSelect;
 
         static bool RenderScene(string sceneName, string fileName, Vector3? cameraOverride)
         {
             _finalEnding = fileName.Contains("final");
+            _levelSelect = fileName.Contains("elegir_nivel");
             string scenePath = RaranesBuilder.ScenePath(sceneName);
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
             {
@@ -176,6 +179,23 @@ namespace Raranes.EditorTools
             {
                 hud.homeName = lm.homeName;
                 hud.SetLevelInfo(lm.levelNumber, lm.levelDisplayName, lm.applesRequired);
+            }
+
+            if (sceneName == "MainMenu" && _levelSelect)
+            {
+                Raranes.MainMenuUI menu = UnityEngine.Object.FindFirstObjectByType<Raranes.MainMenuUI>();
+                if (menu != null && menu.levelSelectPanel != null && menu.levelButtons != null)
+                {
+                    menu.levelSelectPanel.SetActive(true);
+                    for (int i = 0; i < menu.levelButtons.Length; i++)
+                    {
+                        var label = menu.levelButtons[i].GetComponentInChildren<UnityEngine.UI.Text>();
+                        bool exists = i != 2; // el Nivel 3 todavía no existe
+                        menu.levelButtons[i].interactable = exists;
+                        if (label != null)
+                            label.text = $"Día {i + 1}\n<size=20>{menu.levelNames[i]}{(exists ? "" : " · próximamente")}</size>";
+                    }
+                }
             }
 
             if (sceneName == "Intro")
